@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>여자 소프트볼 강의용 24시간 회상법 계산기</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --navy: #162b4d;
+      --navy-2: #264c82;
+      --carb: #2563eb;
+      --prot: #dc2626;
+      --fat: #d97706;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --low-bg: #fef3c7;
+      --low-fg: #92400e;
+      --high-bg: #fee2e2;
+      --high-fg: #991b1b;
+      --border: #dbe3ee;
+      --text: #0f172a;
+      --muted: #475569;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: #dbeafe;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-light { background: #ffffff; color: var(--navy); }
+    .btn-light:hover { background: #eff6ff; }
+    .btn-primary { background: var(--navy); color: #ffffff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-soft { background: #edf3fa; color: var(--navy); border-color: #cbd8ea; }
+    .btn-soft:hover { background: #dce8f7; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #edf3fa;
+      color: var(--navy);
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+
+    label {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--navy-2);
+      box-shadow: 0 0 0 3px rgba(38, 76, 130, 0.14);
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .preset-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #eef2f7;
+    }
+
+    .target-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      background: #f8fafc;
+    }
+
+    .target-box .k { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .target-box .v { font-size: 1.22rem; font-weight: 800; margin-top: 2px; }
+    .target-box .s { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .meal-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .meal-tab {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .meal-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .food-list {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .food-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .food-row:last-child { border-bottom: none; }
+    .food-title { font-size: 0.88rem; font-weight: 700; }
+    .food-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .search-panel {
+      margin-top: 12px;
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .search-row input { flex: 1 1 190px; }
+
+    .manual-row {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr) auto;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .manual-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .status-msg {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .search-results {
+      max-height: 205px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+    }
+
+    .bar-item { margin-bottom: 11px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .meal-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .meal-group-head {
+      background: #f1f5f9;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .log-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border-top: 1px solid #eef2f7;
+      font-size: 0.83rem;
+    }
+
+    .log-controls { display: flex; align-items: center; gap: 4px; }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-badge {
+      min-width: 42px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .micro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .micro-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fafcff;
+    }
+
+    .micro-name { font-size: 0.77rem; font-weight: 700; color: var(--muted); }
+    .micro-val { font-size: 1.04rem; font-weight: 800; margin: 2px 0 4px; }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .pill-low { background: var(--low-bg); color: var(--low-fg); }
+    .pill-high { background: var(--high-bg); color: var(--high-fg); }
+
+    .empty {
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+
+    .modal-card h3 { margin: 0 0 6px; color: var(--navy); }
+
+    .qr-box {
+      margin: 14px auto;
+      width: 230px;
+      height: 230px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .notice {
+      font-size: 0.77rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>🥎 대구스포츠과학센터 · 여자 소프트볼 강의용 24시간 회상법 계산기</h1>
+        <p>대구스포츠과학센터 | 체중·훈련 강도별 목표 대비 탄·단·지·열량 및 미량영양소 대략 계산</p>
+      </div>
+      <button type="button" class="btn btn-light" id="openQrBtn">📱 강의용 QR 띄우기</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. 체중 & 훈련 강도 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="step">1</span>체중 &amp; 훈련·경기 강도</h2>
+        <span class="badge" id="headerTargetBadge">목표 탄수 330g · 단백 108g</span>
+      </div>
+
+      <div class="profile-grid">
+        <div>
+          <label for="weightInput">체중 (kg)</label>
+          <input type="number" id="weightInput" value="60" min="35" max="130" step="0.5" />
+          <div class="presets" id="weightPresets">
+            <button type="button" class="preset-btn" data-w="50">50kg</button>
+            <button type="button" class="preset-btn" data-w="55">55kg</button>
+            <button type="button" class="preset-btn active" data-w="60">60kg</button>
+            <button type="button" class="preset-btn" data-w="65">65kg</button>
+            <button type="button" class="preset-btn" data-w="70">70kg</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="dayType">훈련·경기 강도</label>
+          <select id="dayType">
+            <option value="rest">휴식·장소 이동 (탄수 3.5g / 단백 1.6g)</option>
+            <option value="train" selected>일반 팀 훈련일 (탄수 5.5g / 단백 1.8g)</option>
+            <option value="game">정규시즌 시합·더블헤더 (탄수 6.5g / 단백 1.7g)</option>
+            <option value="winter">동계 근비대·감량 집중기 (탄수 4.5g / 단백 2.0g)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="targets-grid" id="targetsGrid"></div>
+    </section>
+
+    <!-- 2 & 3. 메뉴 검색/추가 + 24시간 회상 기록 -->
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step">2</span>끼니별 메뉴 기록 &amp; 없는 메뉴 검색</h2>
+          <span class="badge" id="dbBadge">기본 16종</span>
+        </div>
+
+        <div class="meal-tabs" id="mealTabs">
+          <button type="button" class="meal-tab active" data-meal="아침">아침</button>
+          <button type="button" class="meal-tab" data-meal="점심">점심</button>
+          <button type="button" class="meal-tab" data-meal="저녁">저녁</button>
+          <button type="button" class="meal-tab" data-meal="훈련·경기 전후">훈련·경기 전후</button>
+          <button type="button" class="meal-tab" data-meal="간식">간식</button>
+        </div>
+
+        <input type="text" id="localSearch" placeholder="기본 식단 검색 (예: 흰쌀밥, 제육볶음, 돈까스, 바나나, 포카리스웨트...)" />
+        <div class="food-list" id="localFoodList"></div>
+
+        <!-- 없는 메뉴 웹검색 + 다중 폴백 + 수기 입력 -->
+        <div class="search-panel">
+          <div class="card-head" style="margin-bottom:6px;">
+            <h3 class="card-title" style="font-size:0.92rem;">🌐 없는 메뉴 검색 (OFF → USDA → 강의용 추정 자동 전환)</h3>
+          </div>
+          <div class="search-row">
+            <input type="text" id="webQuery" placeholder="예: 마라탕, 소보로빵, 샐러드볼, banana bread" />
+            <button type="button" class="btn btn-primary" id="webSearchBtn">웹 DB 검색</button>
+            <button type="button" class="btn btn-soft" id="roughEstBtn">강의용 추정 추가</button>
+            <a class="btn btn-soft" id="naverLink" href="https://search.naver.com/search.naver?query=%EC%98%81%EC%96%91%EC%84%B1%EB%B6%84" target="_blank" rel="noopener noreferrer">네이버 검색 ↗</a>
+          </div>
+          <div class="manual-row">
+            <input type="text" id="manualName" placeholder="수기 메뉴명" />
+            <input type="number" id="manualCarb" placeholder="탄수(g)" min="0" step="0.5" />
+            <input type="number" id="manualProt" placeholder="단백(g)" min="0" step="0.5" />
+            <input type="number" id="manualFat" placeholder="지방(g)" min="0" step="0.5" />
+            <button type="button" class="btn btn-soft" id="manualAddBtn">수기 추가</button>
+          </div>
+          <div class="status-msg" id="statusMsg">메뉴명을 입력하고 '웹 DB 검색'을 누르세요. (HTTP 503 시 자동으로 추정 후보로 전환)</div>
+          <div class="search-results" id="searchResults"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step">3</span>24시간 회상 합계 &amp; 수량 조절</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" id="sampleBtn">예시 채우기</button>
+            <button type="button" class="btn btn-danger" id="clearBtn">초기화</button>
+          </div>
+        </div>
+
+        <div id="macroBars"></div>
+        <div id="mealLogs" style="margin-top:12px;"></div>
+      </section>
+    </div>
+
+    <!-- 4. 미량영양소 요약 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="step">4</span>비타민 · 무기질 대략 섭취 요약</h2>
+        <span class="badge">강의용 추정치</span>
+      </div>
+      <div class="micro-grid" id="microGrid"></div>
+    </section>
+  </main>
+
+  <!-- QR 모달 (외부 이미지 서버 없이 로컬 SVG 생성) -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal-card">
+      <h3 id="qrTitle">📱 강의용 QR코드 띄우기</h3>
+      <p style="margin:0 0 10px;font-size:0.83rem;color:var(--muted);">선수들이 접속할 HTTPS 주소를 입력하면 로컬 SVG QR을 생성합니다.</p>
+      <input type="text" id="qrUrlInput" placeholder="https://example.github.io/softball-recall/" />
+      <div class="qr-box" id="qrBox">URL 입력 후 생성</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="generateQrBtn">QR 생성</button>
+        <button type="button" class="btn btn-soft" id="closeQrBtn">닫기</button>
+      </div>
+      <div class="notice">
+        <b>참고:</b> 외부 QR API를 호출하지 않고 브라우저 내부에서 SVG를 그립니다. 실제 스마트폰 스캔은 배포된 <code>https://</code> 주소에서 가능합니다.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const BASE_FOODS = [
+        { id: "rice_white", name: "흰쌀밥 (1공기·210g)", carb: 70.0, prot: 5.5, fat: 0.8, fe: 0.5, ca: 10, vitD: 0, vitB1: 0.04, vitC: 0, mg: 18, k: 85, na: 5 },
+        { id: "rice_mixed", name: "잡곡밥 (1공기·210g)", carb: 68.0, prot: 6.5, fat: 1.8, fe: 1.3, ca: 18, vitD: 0, vitB1: 0.16, vitC: 0, mg: 62, k: 210, na: 8 },
+        { id: "bread_white", name: "식빵 (1장)", carb: 20.0, prot: 3.5, fat: 1.8, fe: 0.6, ca: 22, vitD: 0, vitB1: 0.06, vitC: 0, mg: 10, k: 45, na: 180 },
+        { id: "banana", name: "바나나 (중 1개)", carb: 24.0, prot: 1.1, fat: 0.3, fe: 0.3, ca: 5, vitD: 0, vitB1: 0.04, vitC: 9, mg: 28, k: 360, na: 1 },
+        { id: "castella", name: "카스텔라 (1조각)", carb: 36.0, prot: 4.8, fat: 4.5, fe: 0.7, ca: 30, vitD: 0.3, vitB1: 0.04, vitC: 0, mg: 10, k: 65, na: 140 },
+        { id: "jeyuk", name: "제육볶음 (1인분)", carb: 18.0, prot: 27.0, fat: 18.0, fe: 2.2, ca: 32, vitD: 0.3, vitB1: 0.68, vitC: 12, mg: 38, k: 490, na: 980 },
+        { id: "donkatsu", name: "돈까스 (등심 1장)", carb: 34.0, prot: 25.0, fat: 26.0, fe: 1.9, ca: 35, vitD: 0.3, vitB1: 0.58, vitC: 3, mg: 34, k: 410, na: 860 },
+        { id: "chicken", name: "닭가슴살 (100g)", carb: 0.0, prot: 23.0, fat: 1.5, fe: 0.8, ca: 12, vitD: 0.1, vitB1: 0.08, vitC: 0, mg: 28, k: 320, na: 65 },
+        { id: "egg", name: "계란 (1개)", carb: 0.6, prot: 6.5, fat: 5.2, fe: 1.0, ca: 28, vitD: 1.1, vitB1: 0.04, vitC: 0, mg: 6, k: 70, na: 72 },
+        { id: "milk", name: "우유 (200mL)", carb: 9.5, prot: 6.2, fat: 6.5, fe: 0.1, ca: 210, vitD: 2.0, vitB1: 0.08, vitC: 2, mg: 22, k: 290, na: 95 },
+        { id: "pocari_200", name: "포카리스웨트 (200mL)", carb: 12.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 4, vitD: 0, vitB1: 0, vitC: 0, mg: 2, k: 40, na: 98 },
+        { id: "pocari_500", name: "포카리스웨트 (500mL)", carb: 30.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 10, vitD: 0, vitB1: 0, vitC: 0, mg: 5, k: 100, na: 245 },
+        { id: "protein", name: "프로틴 셰이크 (1스쿱)", carb: 3.0, prot: 24.0, fat: 1.5, fe: 0.6, ca: 120, vitD: 0.5, vitB1: 0.08, vitC: 0, mg: 24, k: 180, na: 110 },
+        { id: "namul", name: "나물반찬 (1접시)", carb: 4.0, prot: 2.5, fat: 1.2, fe: 1.8, ca: 85, vitD: 0, vitB1: 0.08, vitC: 36, mg: 42, k: 340, na: 210 },
+        { id: "doenjang", name: "된장찌개 (1인분)", carb: 15.0, prot: 14.0, fat: 7.5, fe: 2.4, ca: 135, vitD: 0, vitB1: 0.12, vitC: 10, mg: 58, k: 520, na: 1320 },
+        { id: "samgak", name: "삼각김밥 (1개)", carb: 36.0, prot: 5.2, fat: 4.5, fe: 0.6, ca: 18, vitD: 0.1, vitB1: 0.05, vitC: 1, mg: 14, k: 95, na: 460 }
+      ];
+
+      const DAY_FACTORS = {
+        rest:   { label: "휴식·장소 이동", carb: 3.5, prot: 1.6, fat: 0.9 },
+        train:  { label: "일반 팀 훈련일", carb: 5.5, prot: 1.8, fat: 1.0 },
+        game:   { label: "정규시즌 시합·더블헤더", carb: 6.5, prot: 1.7, fat: 0.9 },
+        winter: { label: "동계 근비대·감량 집중기", carb: 4.5, prot: 2.0, fat: 0.85 }
+      };
+
+      const MEALS = ["아침", "점심", "저녁", "훈련·경기 전후", "간식"];
+
+      let activeMeal = "아침";
+      let customFoods = [];
+      let logs = [];
+      let candidates = [];
+
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function allFoods() {
+        return BASE_FOODS.concat(customFoods);
+      }
+
+      function getTargets() {
+        const weight = Math.max(35, Math.min(130, parseFloat($("weightInput").value) || 60));
+        const cfg = DAY_FACTORS[$("dayType").value] || DAY_FACTORS.train;
+        const carb = Math.round(weight * cfg.carb);
+        const prot = Math.round(weight * cfg.prot);
+        const fat = Math.round(weight * cfg.fat);
+        const kcal = carb * 4 + prot * 4 + fat * 9;
+        return { weight, cfg, carb, prot, fat, kcal };
+      }
+
+      function renderTargets() {
+        const t = getTargets();
+        $("headerTargetBadge").textContent = `목표 탄수 ${t.carb}g · 단백 ${t.prot}g (${t.weight}kg)`;
+        $("targetsGrid").innerHTML = `
+          <div class="target-box">
+            <div class="k">목표 탄수화물 (${t.cfg.carb}g/kg)</div>
+            <div class="v" style="color:var(--carb)">${t.carb}g</div>
+            <div class="s">밥 공기 환산 약 ${(t.carb / 70).toFixed(1)}공기</div>
+          </div>
+          <div class="target-box">
+            <div class="k">목표 단백질 (${t.cfg.prot}g/kg)</div>
+            <div class="v" style="color:var(--prot)">${t.prot}g</div>
+            <div class="s">끼니당 약 ${Math.round(t.prot / 3.3)}~${Math.round(t.prot / 3)}g</div>
+          </div>
+          <div class="target-box">
+            <div class="k">권장 지방 (${t.cfg.fat}g/kg)</div>
+            <div class="v" style="color:var(--fat)">${t.fat}g</div>
+            <div class="s">호르몬·지용성 비타민 유지</div>
+          </div>
+          <div class="target-box">
+            <div class="k">목표 열량</div>
+            <div class="v" style="color:var(--navy)">${t.kcal.toLocaleString()}kcal</div>
+            <div class="s">${t.cfg.label}</div>
+          </div>
+        `;
+      }
+
+      function renderLocalFoods() {
+        const q = $("localSearch").value.trim().toLowerCase();
+        const list = allFoods().filter((f) => !q || f.name.toLowerCase().includes(q));
+        $("dbBadge").textContent = `기본 ${BASE_FOODS.length}종${customFoods.length ? ` + 추가 ${customFoods.length}종` : ""}`;
+
+        if (!list.length) {
+          $("localFoodList").innerHTML = `<div class="empty">기본 DB에 없습니다. 아래 <b>웹 DB 검색</b> 또는 <b>강의용 추정 추가</b>를 사용해 보세요.</div>`;
+          return;
+        }
+
+        $("localFoodList").innerHTML = list.map((f) => `
+          <div class="food-row">
+            <div>
+              <div class="food-title">${escapeHtml(f.name)}</div>
+              <div class="food-sub">탄수 ${f.carb}g · 단백 ${f.prot}g · 지방 ${f.fat}g</div>
+            </div>
+            <button type="button" class="btn btn-primary" data-add-id="${escapeHtml(f.id)}">+ ${escapeHtml(activeMeal)}</button>
+          </div>
+        `).join("");
+
+        $("localFoodList").querySelectorAll("[data-add-id]").forEach((btn) => {
+          btn.addEventListener("click", () => addFoodLog(btn.getAttribute("data-add-id")));
+        });
+      }
+
+      function addFoodLog(foodId) {
+        const existing = logs.find((l) => l.meal === activeMeal && l.foodId === foodId);
+        if (existing) {
+          existing.qty = Math.min(20, +(existing.qty + 0.5).toFixed(1));
+        } else {
+          logs.push({ uid: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, meal: activeMeal, foodId, qty: 1.0 });
+        }
+        renderAll();
+      }
+
+      function addCustomFood(name, carb, prot, fat, tag) {
+        const id = `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+        customFoods.unshift({
+          id,
+          name: `[${tag}] ${name}`,
+          carb: Math.max(0, +carb || 0),
+          prot: Math.max(0, +prot || 0),
+          fat: Math.max(0, +fat || 0),
+          fe: 1.0,
+          ca: 40,
+          vitD: 0.2,
+          vitB1: 0.08,
+          vitC: 6,
+          mg: 25,
+          k: 220,
+          na: 450
+        });
+        addFoodLog(id);
+        renderLocalFoods();
+      }
+
+      function estimateByCategory(query) {
+        if (/밥|덮밥|볶음밥|비빔밥|면|국수|우동|파스타|빵|떡|소보로|베이글/.test(query)) {
+          return { carb: 66, prot: 13, fat: 11 };
+        }
+        if (/마라탕|탕|찌개|전골|국/.test(query)) {
+          return { carb: 28, prot: 22, fat: 19 };
+        }
+        if (/닭|고기|스테이크|불고기|치킨|계란|두부|참치|연어|프로틴/.test(query)) {
+          return { carb: 6, prot: 25, fat: 10 };
+        }
+        if (/음료|주스|라떼|이온|쉐이크|커피/.test(query)) {
+          return { carb: 18, prot: 4, fat: 2 };
+        }
+        return { carb: 42, prot: 12, fat: 8 };
+      }
+
+      async function fetchJsonWithTimeout(url, timeoutMs) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      function renderCandidates(items) {
+        candidates = items;
+        if (!items.length) {
+          $("searchResults").innerHTML = `<div class="empty">표시할 후보가 없습니다.</div>`;
+          return;
+        }
+        $("searchResults").innerHTML = items.map((it, idx) => `
+          <div class="food-row">
+            <div>
+              <div class="food-title">[${escapeHtml(it.src)}] ${escapeHtml(it.name)}</div>
+              <div class="food-sub">탄수 ${it.carb.toFixed(1)}g · 단백 ${it.prot.toFixed(1)}g · 지방 ${it.fat.toFixed(1)}g</div>
+            </div>
+            <button type="button" class="btn btn-primary" data-cand="${idx}">담기</button>
+          </div>
+        `).join("");
+
+        $("searchResults").querySelectorAll("[data-cand]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const it = candidates[Number(btn.getAttribute("data-cand"))];
+            if (!it) return;
+            addCustomFood(it.name, it.carb, it.prot, it.fat, it.src);
+            $("statusMsg").textContent = `"${it.name}"을(를) ${activeMeal}에 추가했습니다.`;
+          });
+        });
+      }
+
+      async function searchWebFood() {
+        const q = $("webQuery").value.trim();
+        if (!q) {
+          $("statusMsg").textContent = "검색할 메뉴명을 먼저 입력해 주세요.";
+          return;
+        }
+        $("naverLink").href = "https://search.naver.com/search.naver?query=" + encodeURIComponent(q + " 영양성분");
+        $("statusMsg").textContent = `"${q}" OpenFoodFacts 조회 중...`;
+        $("searchResults").innerHTML = "";
+
+        // 1) OpenFoodFacts (503/타임아웃 시 즉시 폴백)
+        try {
+          const offUrl = `https://world.openfoodfacts.org/cgi/search.pl?search_terms=${encodeURIComponent(q)}&search_simple=1&action=process&json=1&page_size=5`;
+          const data = await fetchJsonWithTimeout(offUrl, 4000);
+          const list = (data && data.products ? data.products : []).filter((p) => p && (p.product_name_ko || p.product_name));
+          if (list.length) {
+            $("statusMsg").textContent = `OpenFoodFacts ${list.length}건 (100g 기준)`;
+            renderCandidates(list.map((p) => {
+              const n = p.nutriments || {};
+              return {
+                name: String(p.product_name_ko || p.product_name || q).slice(0, 38),
+                carb: Number(n.carbohydrates_100g) || 0,
+                prot: Number(n.proteins_100g) || 0,
+                fat: Number(n.fat_100g) || 0,
+                src: "OFF"
+              };
+            }));
+            return;
+          }
+        } catch (_) {
+          // 폴백 진행
+        }
+
+        // 2) USDA FoodData Central 폴백
+        $("statusMsg").textContent = `OpenFoodFacts 응답 지연/503 → USDA DB 확인 중...`;
+        try {
+          const usdaUrl = `https://api.nal.usda.gov/fdc/v1/foods/search?api_key=DEMO_KEY&query=${encodeURIComponent(q)}&pageSize=5`;
+          const data = await fetchJsonWithTimeout(usdaUrl, 4000);
+          const foods = data && Array.isArray(data.foods) ? data.foods : [];
+          if (foods.length) {
+            $("statusMsg").textContent = `USDA DB ${foods.length}건 (100g 기준)`;
+            renderCandidates(foods.map((f) => {
+              const ns = Array.isArray(f.foodNutrients) ? f.foodNutrients : [];
+              const pick = (num) => {
+                const hit = ns.find((x) => String(x.nutrientNumber) === String(num));
+                return hit ? Number(hit.value) || 0 : 0;
+              };
+              return {
+                name: String(f.description || q).slice(0, 38),
+                carb: pick("205"),
+                prot: pick("203"),
+                fat: pick("204"),
+                src: "USDA"
+              };
+            }));
+            return;
+          }
+        } catch (_) {
+          // 폴백 진행
+        }
+
+        // 3) 강의용 카테고리 추정 즉시 제공 (HTTP 503 차단 방지)
+        const est = estimateByCategory(q);
+        $("statusMsg").textContent = `외부 DB 응답 불가(503/제한) → 강의용 대략 추정 후보를 표시합니다.`;
+        renderCandidates([
+          { name: `${q} (강의용 추정 1인분)`, carb: est.carb, prot: est.prot, fat: est.fat, src: "강의추정" }
+        ]);
+      }
+
+      function computeTotals() {
+        const map = new Map(allFoods().map((f) => [f.id, f]));
+        const sum = { carb: 0, prot: 0, fat: 0, fe: 0, ca: 0, vitD: 0, vitB1: 0, vitC: 0, mg: 0, k: 0, na: 0 };
+        for (const l of logs) {
+          const f = map.get(l.foodId);
+          if (!f) continue;
+          const q = l.qty;
+          sum.carb += f.carb * q;
+          sum.prot += f.prot * q;
+          sum.fat += f.fat * q;
+          sum.fe += f.fe * q;
+          sum.ca += f.ca * q;
+          sum.vitD += f.vitD * q;
+          sum.vitB1 += f.vitB1 * q;
+          sum.vitC += f.vitC * q;
+          sum.mg += f.mg * q;
+          sum.k += f.k * q;
+          sum.na += f.na * q;
+        }
+        sum.kcal = sum.carb * 4 + sum.prot * 4 + sum.fat * 9;
+        return sum;
+      }
+
+      function renderAll() {
+        renderTargets();
+        const sum = computeTotals();
+        const t = getTargets();
+        const map = new Map(allFoods().map((f) => [f.id, f]));
+
+        const bars = [
+          { label: "탄수화물", cur: sum.carb, goal: t.carb, unit: "g", color: "var(--carb)" },
+          { label: "단백질", cur: sum.prot, goal: t.prot, unit: "g", color: "var(--prot)" },
+          { label: "지방", cur: sum.fat, goal: t.fat, unit: "g", color: "var(--fat)" },
+          { label: "열량", cur: sum.kcal, goal: t.kcal, unit: "kcal", color: "var(--navy)" }
+        ];
+
+        $("macroBars").innerHTML = bars.map((b) => {
+          const pct = b.goal > 0 ? Math.round((b.cur / b.goal) * 100) : 0;
+          return `
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>${b.label}</span>
+                <span>${Math.round(b.cur).toLocaleString()} / ${b.goal.toLocaleString()}${b.unit} (${pct}%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${Math.min(100, pct)}%;background:${b.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        if (!logs.length) {
+          $("mealLogs").innerHTML = `<div class="empty">기록된 메뉴가 없습니다. 왼쪽에서 메뉴를 담거나 '예시 채우기'를 눌러보세요.</div>`;
+        } else {
+          $("mealLogs").innerHTML = MEALS.map((meal) => {
+            const items = logs.filter((l) => l.meal === meal);
+            if (!items.length) return "";
+            const rows = items.map((item) => {
+              const f = map.get(item.foodId);
+              if (!f) return "";
+              return `
+                <div class="log-item">
+                  <div>
+                    <div class="food-title">${escapeHtml(f.name)}</div>
+                    <div class="food-sub">탄 ${(f.carb * item.qty).toFixed(1)}g · 단 ${(f.prot * item.qty).toFixed(1)}g · 지 ${(f.fat * item.qty).toFixed(1)}g</div>
+                  </div>
+                  <div class="log-controls">
+                    <button type="button" class="step-btn" data-step="-0.5" data-uid="${item.uid}">-</button>
+                    <span class="qty-badge">${item.qty.toFixed(1)}</span>
+                    <button type="button" class="step-btn" data-step="0.5" data-uid="${item.uid}">+</button>
+                    <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:0.73rem;" data-del="${item.uid}">삭제</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+            return `<div class="meal-group"><div class="meal-group-head"><span>${meal}</span><span>${items.length}건</span></div>${rows}</div>`;
+          }).join("");
+
+          $("mealLogs").querySelectorAll("[data-step]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const uid = btn.getAttribute("data-uid");
+              const delta = parseFloat(btn.getAttribute("data-step"));
+              const item = logs.find((l) => l.uid === uid);
+              if (!item) return;
+              const next = +(item.qty + delta).toFixed(1);
+              if (next <= 0) logs = logs.filter((l) => l.uid !== uid);
+              else item.qty = Math.min(20, next);
+              renderAll();
+            });
+          });
+
+          $("mealLogs").querySelectorAll("[data-del]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const uid = btn.getAttribute("data-del");
+              logs = logs.filter((l) => l.uid !== uid);
+              renderAll();
+            });
+          });
+        }
+
+        const micros = [
+          { name: "철분", val: `${sum.fe.toFixed(1)}mg`, cls: sum.fe < 14 ? "pill-low" : "pill-ok", tag: sum.fe < 14 ? "부족 참고 (여 14mg+)" : "적정" },
+          { name: "칼슘", val: `${Math.round(sum.ca)}mg`, cls: sum.ca < 700 ? "pill-low" : "pill-ok", tag: sum.ca < 700 ? "부족 참고 (700mg+)" : "적정" },
+          { name: "비타민 D", val: `${sum.vitD.toFixed(1)}µg`, cls: sum.vitD < 10 ? "pill-low" : "pill-ok", tag: sum.vitD < 10 ? "부족 참고 (10µg+)" : "적정" },
+          { name: "비타민 B1", val: `${sum.vitB1.toFixed(2)}mg`, cls: sum.vitB1 < 1.1 ? "pill-low" : "pill-ok", tag: sum.vitB1 < 1.1 ? "부족 참고 (1.1mg+)" : "적정" },
+          { name: "비타민 C", val: `${Math.round(sum.vitC)}mg`, cls: sum.vitC < 100 ? "pill-low" : "pill-ok", tag: sum.vitC < 100 ? "부족 참고 (100mg+)" : "적정" },
+          { name: "마그네슘", val: `${Math.round(sum.mg)}mg`, cls: sum.mg < 280 ? "pill-low" : "pill-ok", tag: sum.mg < 280 ? "부족 참고 (280mg+)" : "적정" },
+          { name: "칼륨", val: `${Math.round(sum.k)}mg`, cls: sum.k < 3500 ? "pill-low" : "pill-ok", tag: sum.k < 3500 ? "부족 참고 (3500mg+)" : "적정" },
+          { name: "나트륨", val: `${Math.round(sum.na)}mg`, cls: sum.na > 3500 ? "pill-high" : "pill-ok", tag: sum.na > 3500 ? "높음 참고 (≤3500mg)" : "적정" }
+        ];
+
+        $("microGrid").innerHTML = micros.map((m) => `
+          <div class="micro-card">
+            <div class="micro-name">${m.name}</div>
+            <div class="micro-val">${m.val}</div>
+            <span class="pill ${m.cls}">${m.tag}</span>
+          </div>
+        `).join("");
+      }
+
+      // 표준 ISO/IEC 18004 호환 로컬 QR 생성기 (스마트폰 카메라 실제 스캔 가능, 외부 서버 불필요)
+      const QR = (function () {
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x = (x << 1) ^ (x & 128 ? 0x11d : 0);
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+        function gfMul(a, b) {
+          return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGenerator(ecLen) {
+          let poly = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const root = EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], root);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsEncode(data, ecLen) {
+          const gen = rsGenerator(ecLen);
+          const buf = data.concat(new Array(ecLen).fill(0));
+          for (let i = 0; i < data.length; i++) {
+            const coef = buf[i];
+            if (coef !== 0) {
+              for (let j = 1; j < gen.length; j++) {
+                buf[i + j] ^= gfMul(gen[j], coef);
+              }
+            }
+          }
+          return buf.slice(data.length);
+        }
+
+        // Version 1~6, Error Correction Level L (totalCodewords, ecCodewords, dataCodewords, alignCenters)
+        const VERSIONS = [
+          null,
+          { v: 1, size: 21, total: 26, ec: 7,  data: 19,  align: [] },
+          { v: 2, size: 25, total: 44, ec: 10, data: 34,  align: [6, 18] },
+          { v: 3, size: 29, total: 70, ec: 15, data: 55,  align: [6, 22] },
+          { v: 4, size: 33, total: 100, ec: 20, data: 80, align: [6, 26] },
+          { v: 5, size: 37, total: 134, ec: 26, data: 108, align: [6, 30] },
+          { v: 6, size: 41, total: 172, ec: 36, data: 136, align: [6, 34] } // 2 blocks of (68 data, 18 ec)
+        ];
+
+        function encodeUtf8Bytes(str) {
+          return Array.from(new TextEncoder().encode(str));
+        }
+
+        function makeCodewords(bytes) {
+          let ver = null;
+          for (let v = 1; v < VERSIONS.length; v++) {
+            // Byte mode: 4-bit mode (0100) + 8-bit length + bytes + 4-bit terminator
+            if (bytes.length + 2 <= VERSIONS[v].data) {
+              ver = VERSIONS[v];
+              break;
+            }
+          }
+          if (!ver) throw new Error("URL이 너무 깁니다 (최대 134바이트). 단축 URL을 사용해 주세요.");
+
+          const bits = [];
+          const pushBits = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          };
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, 8);
+          for (const b of bytes) pushBits(b, 8);
+          const capBits = ver.data * 8;
+          pushBits(0, Math.min(4, capBits - bits.length));
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCw = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let byte = 0;
+            for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+            dataCw.push(byte);
+          }
+          const pads = [0xec, 0x11];
+          let pIdx = 0;
+          while (dataCw.length < ver.data) {
+            dataCw.push(pads[pIdx++ % 2]);
+          }
+
+          if (ver.v <= 5) {
+            const ecCw = rsEncode(dataCw, ver.ec);
+            return { ver, codewords: dataCw.concat(ecCw) };
+          } else {
+            // Version 6-L: 2 blocks of 68 data + 18 EC
+            const b1 = dataCw.slice(0, 68);
+            const b2 = dataCw.slice(68, 136);
+            const e1 = rsEncode(b1, 18);
+            const e2 = rsEncode(b2, 18);
+            const out = [];
+            for (let i = 0; i < 68; i++) { out.push(b1[i], b2[i]); }
+            for (let i = 0; i < 18; i++) { out.push(e1[i], e2[i]); }
+            return { ver, codewords: out };
+          }
+        }
+
+        function buildMatrix(text) {
+          const bytes = encodeUtf8Bytes(text);
+          const { ver, codewords } = makeCodewords(bytes);
+          const n = ver.size;
+          const mod = Array.from({ length: n }, () => new Int8Array(n)); // 0: empty, 1: dark, -1: light
+          const isFunc = Array.from({ length: n }, () => new Uint8Array(n));
+
+          const setFunc = (r, c, dark) => {
+            if (r < 0 || c < 0 || r >= n || c >= n) return;
+            mod[r][c] = dark ? 1 : -1;
+            isFunc[r][c] = 1;
+          };
+
+          const drawFinder = (r0, c0) => {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                const dark = inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                setFunc(r0 + r, c0 + c, dark);
+              }
+            }
+          };
+          drawFinder(0, 0);
+          drawFinder(0, n - 7);
+          drawFinder(n - 7, 0);
+
+          if (ver.align.length) {
+            const c = ver.align[1];
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                setFunc(c + dr, c + dc, dark);
+              }
+            }
+          }
+
+          for (let i = 8; i < n - 8; i++) {
+            setFunc(6, i, i % 2 === 0);
+            setFunc(i, 6, i % 2 === 0);
+          }
+          setFunc(n - 8, 8, true);
+
+          // Format info reservation
+          for (let i = 0; i <= 8; i++) {
+            if (!isFunc[8][i]) setFunc(8, i, false);
+            if (!isFunc[i][8]) setFunc(i, 8, false);
+          }
+          for (let i = 0; i < 8; i++) {
+            setFunc(8, n - 1 - i, false);
+            setFunc(n - 1 - i, 8, false);
+          }
+
+          // Place data bits (zigzag upward/downward)
+          const allBits = [];
+          for (const cw of codewords) {
+            for (let b = 7; b >= 0; b--) allBits.push((cw >>> b) & 1);
+          }
+
+          let bitIdx = 0;
+          let up = true;
+          for (let right = n - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (let step = 0; step < n; step++) {
+              const r = up ? n - 1 - step : step;
+              for (let dx = 0; dx < 2; dx++) {
+                const c = right - dx;
+                if (isFunc[r][c]) continue;
+                const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+                // Mask pattern 0: (r + c) % 2 === 0
+                const masked = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
+                mod[r][c] = masked ? 1 : -1;
+              }
+            }
+            up = !up;
+          }
+
+          // Format bits for EC Level L (01) + Mask 0 (000) => 111011111000100 (0x77c4)
+          const fmt = 0x77c4;
+          for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >>> (14 - i)) & 1);
+          setFunc(8, 7, (fmt >>> 8) & 1);
+          setFunc(8, 8, (fmt >>> 7) & 1);
+          setFunc(7, 8, (fmt >>> 6) & 1);
+          for (let i = 0; i <= 5; i++) setFunc(5 - i, 8, (fmt >>> (5 - i)) & 1);
+
+          for (let i = 0; i < 8; i++) setFunc(8, n - 1 - i, (fmt >>> i) & 1);
+          for (let i = 0; i < 7; i++) setFunc(n - 7 + i, 8, (fmt >>> (14 - i)) & 1);
+
+          return mod;
+        }
+
+        return { buildMatrix };
+      })();
+
+      function renderLocalQrSvg() {
+        const text = $("qrUrlInput").value.trim();
+        if (!text) {
+          $("qrBox").textContent = "HTTPS 주소를 입력해 주세요.";
+          return;
+        }
+        try {
+          const mod = QR.buildMatrix(text);
+          const n = mod.length;
+          const quiet = 2;
+          const total = n + quiet * 2;
+          const rects = [];
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (mod[r][c] === 1) {
+                rects.push(`<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#0f172a"/>`);
+              }
+            }
+          }
+          $("qrBox").innerHTML = `<svg viewBox="0 0 ${total} ${total}" width="204" height="204" shape-rendering="crispEdges" aria-label="강의용 QR코드"><rect width="${total}" height="${total}" fill="#ffffff"/>${rects.join("")}</svg>`;
+        } catch (err) {
+          $("qrBox").innerHTML = `<span style="font-size:0.8rem;color:#b91c1c;padding:8px;">${escapeHtml(err.message)}</span>`;
+        }
+      }
+
+      // 이벤트 연결
+      document.querySelectorAll("#weightPresets .preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#weightPresets .preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          $("weightInput").value = btn.getAttribute("data-w");
+          renderAll();
+        });
+      });
+
+      $("weightInput").addEventListener("input", renderAll);
+      $("dayType").addEventListener("change", renderAll);
+      $("localSearch").addEventListener("input", renderLocalFoods);
+
+      document.querySelectorAll("#mealTabs .meal-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#mealTabs .meal-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeMeal = tab.getAttribute("data-meal");
+          renderLocalFoods();
+        });
+      });
+
+      $("webSearchBtn").addEventListener("click", searchWebFood);
+      $("webQuery").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          searchWebFood();
+        }
+      });
+
+      $("roughEstBtn").addEventListener("click", () => {
+        const q = $("webQuery").value.trim();
+        if (!q) {
+          $("statusMsg").textContent = "추정할 메뉴명을 먼저 입력해 주세요.";
+          return;
+        }
+        const est = estimateByCategory(q);
+        addCustomFood(`${q} (약 1인분)`, est.carb, est.prot, est.fat, "강의추정");
+        $("statusMsg").textContent = `"${q}" 강의용 추정치(탄 ${est.carb}g / 단 ${est.prot}g / 지 ${est.fat}g)를 추가했습니다.`;
+      });
+
+      $("manualAddBtn").addEventListener("click", () => {
+        const name = $("manualName").value.trim() || $("webQuery").value.trim();
+        if (!name) {
+          $("statusMsg").textContent = "수기 추가할 메뉴명을 입력해 주세요.";
+          return;
+        }
+        const carb = parseFloat($("manualCarb").value) || 0;
+        const prot = parseFloat($("manualProt").value) || 0;
+        const fat = parseFloat($("manualFat").value) || 0;
+        addCustomFood(name, carb, prot, fat, "수기입력");
+        $("manualName").value = "";
+        $("manualCarb").value = "";
+        $("manualProt").value = "";
+        $("manualFat").value = "";
+        $("statusMsg").textContent = `"${name}" 수기 영양성분을 추가했습니다.`;
+      });
+
+      $("sampleBtn").addEventListener("click", () => {
+        logs = [
+          { uid: "s1", meal: "아침", foodId: "rice_white", qty: 1.0 },
+          { uid: "s2", meal: "아침", foodId: "egg", qty: 2.0 },
+          { uid: "s3", meal: "아침", foodId: "milk", qty: 1.0 },
+          { uid: "s4", meal: "점심", foodId: "rice_white", qty: 1.5 },
+          { uid: "s5", meal: "점심", foodId: "jeyuk", qty: 1.0 },
+          { uid: "s6", meal: "점심", foodId: "namul", qty: 1.0 },
+          { uid: "s7", meal: "훈련·경기 전후", foodId: "banana", qty: 1.0 },
+          { uid: "s8", meal: "훈련·경기 전후", foodId: "pocari_500", qty: 1.0 },
+          { uid: "s9", meal: "훈련·경기 전후", foodId: "protein", qty: 1.0 },
+          { uid: "s10", meal: "저녁", foodId: "rice_mixed", qty: 1.0 },
+          { uid: "s11", meal: "저녁", foodId: "doenjang", qty: 1.0 }
+        ];
+        renderAll();
+      });
+
+      $("clearBtn").addEventListener("click", () => {
+        logs = [];
+        renderAll();
+      });
+
+      $("openQrBtn").addEventListener("click", () => {
+        if (!$("qrUrlInput").value && /^https?:/i.test(window.location.protocol)) {
+          $("qrUrlInput").value = window.location.href;
+        }
+        $("qrModal").classList.add("open");
+        if ($("qrUrlInput").value.trim()) renderLocalQrSvg();
+      });
+
+      $("closeQrBtn").addEventListener("click", () => $("qrModal").classList.remove("open"));
+      $("generateQrBtn").addEventListener("click", renderLocalQrSvg);
+      $("qrModal").addEventListener("click", (e) => {
+        if (e.target === $("qrModal")) $("qrModal").classList.remove("open");
+      });
+
+      renderLocalFoods();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
