@@ -1,0 +1,1529 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>여자 소프트볼 강의용 24시간 회상법 계산기</title>
+  <style>
+    :root {
+      --bg: #f3f6fa;
+      --card: #ffffff;
+      --navy: #162b4d;
+      --navy-2: #264c82;
+      --carb: #2563eb;
+      --prot: #dc2626;
+      --fat: #d97706;
+      --ok-bg: #dcfce7;
+      --ok-fg: #166534;
+      --low-bg: #fef3c7;
+      --low-fg: #92400e;
+      --high-bg: #fee2e2;
+      --high-fg: #991b1b;
+      --border: #dbe3ee;
+      --text: #0f172a;
+      --muted: #475569;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Noto Sans KR", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+      color: #ffffff;
+      padding: 16px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.16);
+    }
+
+    .header-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    header p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: #dbeafe;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 10px;
+      padding: 8px 13px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-decoration: none;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+    .btn-light { background: #ffffff; color: var(--navy); }
+    .btn-light:hover { background: #eff6ff; }
+    .btn-primary { background: var(--navy); color: #ffffff; }
+    .btn-primary:hover { background: var(--navy-2); }
+    .btn-soft { background: #edf3fa; color: var(--navy); border-color: #cbd8ea; }
+    .btn-soft:hover { background: #dce8f7; }
+    .btn-danger { background: #fee2e2; color: #b91c1c; border-color: #fecaca; }
+    .btn-danger:hover { background: #fecaca; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 16px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step {
+      width: 24px;
+      height: 24px;
+      border-radius: 8px;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.78rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #edf3fa;
+      color: var(--navy);
+    }
+
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }
+    @media (max-width: 720px) {
+      .profile-grid { grid-template-columns: 1fr; }
+    }
+    .profile-field {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .profile-field select,
+    .profile-field input[type="number"] {
+      height: 40px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.79rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="number"],
+    input[type="text"],
+    select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      color: var(--text);
+      background: #ffffff;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--navy-2);
+      box-shadow: 0 0 0 3px rgba(38, 76, 130, 0.14);
+    }
+
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 7px;
+    }
+
+    .preset-btn {
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.77rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .preset-btn.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .targets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid #eef2f7;
+    }
+
+    .target-box {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 13px;
+      background: #f8fafc;
+    }
+
+    .target-box .k { font-size: 0.75rem; font-weight: 700; color: var(--muted); }
+    .target-box .v { font-size: 1.22rem; font-weight: 800; margin-top: 2px; }
+    .target-box .s { font-size: 0.73rem; color: var(--muted); margin-top: 2px; }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .meal-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .meal-col {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #f8fafc;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .meal-col-head {
+      background: #edf3fa;
+      color: var(--navy);
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .meal-col-body {
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-height: 76px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .meal-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 5px 7px;
+      font-size: 0.75rem;
+    }
+    .meal-chip-name {
+      font-weight: 700;
+      color: var(--text);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .meal-chip-qty {
+      font-weight: 800;
+      color: var(--navy-2);
+      flex-shrink: 0;
+    }
+
+    .meal-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .meal-tab {
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .meal-tab.active {
+      background: var(--navy);
+      color: #ffffff;
+      border-color: var(--navy);
+    }
+
+    .food-list {
+      max-height: 290px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      margin-top: 10px;
+    }
+
+    .food-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-bottom: 1px solid #eef2f7;
+    }
+
+    .food-row:last-child { border-bottom: none; }
+    .food-title { font-size: 0.88rem; font-weight: 700; }
+    .food-sub { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+
+    .search-panel {
+      margin-top: 12px;
+      background: #f0f7ff;
+      border: 1px solid #bfdbfe;
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .search-row input { flex: 1 1 190px; }
+
+    .manual-row {
+      display: grid;
+      grid-template-columns: 2fr repeat(3, 1fr) auto;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    @media (max-width: 720px) {
+      .manual-row { grid-template-columns: 1fr 1fr; }
+    }
+
+    .status-msg {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: #1e3a8a;
+      margin-bottom: 6px;
+    }
+
+    .search-results {
+      max-height: 205px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+    }
+
+    .bar-item { margin-bottom: 11px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 11px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .meal-group {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .meal-group-head {
+      background: #f1f5f9;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--navy);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .log-item {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 12px;
+      border-top: 1px solid #eef2f7;
+      font-size: 0.83rem;
+    }
+
+    .log-controls { display: flex; align-items: center; gap: 4px; }
+
+    .step-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-badge {
+      min-width: 42px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+    }
+
+    .micro-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .micro-card {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      background: #fafcff;
+    }
+
+    .micro-name { font-size: 0.77rem; font-weight: 700; color: var(--muted); }
+    .micro-val { font-size: 1.04rem; font-weight: 800; margin: 2px 0 4px; }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pill-ok { background: var(--ok-bg); color: var(--ok-fg); }
+    .pill-low { background: var(--low-bg); color: var(--low-fg); }
+    .pill-high { background: var(--high-bg); color: var(--high-fg); }
+
+    .empty {
+      padding: 16px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.83rem;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.62);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 430px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.28);
+      text-align: center;
+    }
+
+    .modal-card h3 { margin: 0 0 6px; color: var(--navy); }
+
+    .qr-box {
+      margin: 14px auto;
+      width: 230px;
+      height: 230px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+
+    .notice {
+      font-size: 0.77rem;
+      color: var(--muted);
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>🥎 대구스포츠과학센터 · 여자 소프트볼 강의용 24시간 회상법 계산기</h1>
+        <p>대구스포츠과학센터 | 체중·훈련 강도별 목표 대비 탄·단·지·열량 및 미량영양소 대략 계산</p>
+      </div>
+      <button type="button" class="btn btn-light" id="openQrBtn">📱 강의용 QR 띄우기</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. 체중 & 훈련 강도 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="step">1</span>체중 &amp; 훈련·경기 강도</h2>
+        <span class="badge" id="headerTargetBadge">목표 탄수 330g · 단백 108g</span>
+      </div>
+
+      <div class="profile-grid">
+        <div class="profile-field">
+          <label for="weightInput">체중 (kg)</label>
+          <input type="number" id="weightInput" value="60" min="35" max="130" step="0.5" />
+          <div class="presets" id="weightPresets">
+            <button type="button" class="preset-btn" data-w="50">50kg</button>
+            <button type="button" class="preset-btn" data-w="55">55kg</button>
+            <button type="button" class="preset-btn active" data-w="60">60kg</button>
+            <button type="button" class="preset-btn" data-w="65">65kg</button>
+            <button type="button" class="preset-btn" data-w="70">70kg</button>
+          </div>
+        </div>
+
+        <div class="profile-field">
+          <label for="dayType">훈련·경기 강도</label>
+          <select id="dayType">
+            <option value="rest">휴식·장소 이동 (탄수 3.5g / 단백 1.6g)</option>
+            <option value="train" selected>일반 팀 훈련일 (탄수 5.5g / 단백 1.8g)</option>
+            <option value="game">정규시즌 시합·더블헤더 (탄수 6.5g / 단백 1.7g)</option>
+            <option value="winter">동계 근비대·감량 집중기 (탄수 4.5g / 단백 2.0g)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="targets-grid" id="targetsGrid"></div>
+    </section>
+
+    <!-- 2 & 3. 메뉴 검색/추가 + 24시간 회상 기록 -->
+    <div class="main-grid">
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step">2</span>끼니별 메뉴 기록 (기본 300종)</h2>
+          <span class="badge" id="dbBadge">기본 16종</span>
+        </div>
+
+        <div class="meal-overview-grid" id="mealOverviewGrid"></div>
+
+        <div class="meal-tabs" id="mealTabs">
+          <button type="button" class="meal-tab active" data-meal="아침">아침</button>
+          <button type="button" class="meal-tab" data-meal="점심">점심</button>
+          <button type="button" class="meal-tab" data-meal="저녁">저녁</button>
+          <button type="button" class="meal-tab" data-meal="훈련·경기 전후">훈련·경기 전후</button>
+          <button type="button" class="meal-tab" data-meal="간식">간식</button>
+        </div>
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <select id="catFilter" style="max-width:150px;">
+            <option value="전체">전체 (300종)</option>
+            <option value="한식">한식</option>
+            <option value="일식">일식</option>
+            <option value="중식">중식</option>
+            <option value="양식">양식</option>
+            <option value="간식">간식</option>
+          </select>
+          <input type="text" id="localSearch" style="flex:1 1 200px;" placeholder="기본 식단 검색 (예: 흰쌀밥, 연어초밥, 짜장면, 파스타, 바나나...)" />
+        </div>
+        <div class="food-list" id="localFoodList"></div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 class="card-title"><span class="step">3</span>24시간 회상 합계 &amp; 수량 조절</h2>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-soft" id="sampleBtn">예시 채우기</button>
+            <button type="button" class="btn btn-danger" id="clearBtn">초기화</button>
+          </div>
+        </div>
+
+        <div id="macroBars"></div>
+        <div id="mealLogs" style="margin-top:12px;"></div>
+      </section>
+    </div>
+
+    <!-- 4. 미량영양소 요약 -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title"><span class="step">4</span>비타민 · 무기질 대략 섭취 요약</h2>
+        <span class="badge">강의용 추정치</span>
+      </div>
+      <div class="micro-grid" id="microGrid"></div>
+    </section>
+  </main>
+
+  <!-- QR 모달 (외부 이미지 서버 없이 로컬 SVG 생성) -->
+  <div class="modal-backdrop" id="qrModal" role="dialog" aria-modal="true" aria-labelledby="qrTitle">
+    <div class="modal-card">
+      <h3 id="qrTitle">📱 강의용 QR코드 띄우기</h3>
+      <p style="margin:0 0 10px;font-size:0.83rem;color:var(--muted);">선수들이 접속할 HTTPS 주소를 입력하면 로컬 SVG QR을 생성합니다.</p>
+      <input type="text" id="qrUrlInput" placeholder="https://example.github.io/softball-recall/" />
+      <div class="qr-box" id="qrBox">URL 입력 후 생성</div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" id="generateQrBtn">QR 생성</button>
+        <button type="button" class="btn btn-soft" id="closeQrBtn">닫기</button>
+      </div>
+      <div class="notice">
+        <b>참고:</b> 외부 QR API를 호출하지 않고 브라우저 내부에서 SVG를 그립니다. 실제 스마트폰 스캔은 배포된 <code>https://</code> 주소에서 가능합니다.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const BASE_FOODS = [
+        { id: "rice_white", name: "흰쌀밥 (1공기·210g)", cat: "한식", carb: 70.0, prot: 5.5, fat: 0.8, fe: 0.5, ca: 10.0, vitD: 0.0, vitB1: 0.04, vitC: 0.0, mg: 18.0, k: 85.0, na: 5.0 },
+        { id: "rice_mixed", name: "잡곡밥 (1공기·210g)", cat: "한식", carb: 68.0, prot: 6.5, fat: 1.8, fe: 1.3, ca: 18.0, vitD: 0.0, vitB1: 0.16, vitC: 0.0, mg: 62.0, k: 210.0, na: 8.0 },
+        { id: "bread_white", name: "식빵 (1장)", cat: "한식", carb: 20.0, prot: 3.5, fat: 1.8, fe: 0.6, ca: 22.0, vitD: 0.0, vitB1: 0.06, vitC: 0.0, mg: 10.0, k: 45.0, na: 180.0 },
+        { id: "banana", name: "바나나 (중 1개)", cat: "한식", carb: 24.0, prot: 1.1, fat: 0.3, fe: 0.3, ca: 5.0, vitD: 0.0, vitB1: 0.04, vitC: 9.0, mg: 28.0, k: 360.0, na: 1.0 },
+        { id: "castella", name: "카스텔라 (1조각)", cat: "한식", carb: 36.0, prot: 4.8, fat: 4.5, fe: 0.7, ca: 30.0, vitD: 0.3, vitB1: 0.04, vitC: 0.0, mg: 10.0, k: 65.0, na: 140.0 },
+        { id: "jeyuk", name: "제육볶음 (1인분)", cat: "한식", carb: 18.0, prot: 27.0, fat: 18.0, fe: 2.2, ca: 32.0, vitD: 0.3, vitB1: 0.68, vitC: 12.0, mg: 38.0, k: 490.0, na: 980.0 },
+        { id: "donkatsu", name: "돈까스 (등심 1장)", cat: "한식", carb: 34.0, prot: 25.0, fat: 26.0, fe: 1.9, ca: 35.0, vitD: 0.3, vitB1: 0.58, vitC: 3.0, mg: 34.0, k: 410.0, na: 860.0 },
+        { id: "chicken", name: "닭가슴살 (100g)", cat: "한식", carb: 0.0, prot: 23.0, fat: 1.5, fe: 0.8, ca: 12.0, vitD: 0.1, vitB1: 0.08, vitC: 0.0, mg: 28.0, k: 320.0, na: 65.0 },
+        { id: "egg", name: "계란 (1개)", cat: "한식", carb: 0.6, prot: 6.5, fat: 5.2, fe: 1.0, ca: 28.0, vitD: 1.1, vitB1: 0.04, vitC: 0.0, mg: 6.0, k: 70.0, na: 72.0 },
+        { id: "milk", name: "우유 (200mL)", cat: "한식", carb: 9.5, prot: 6.2, fat: 6.5, fe: 0.1, ca: 210.0, vitD: 2.0, vitB1: 0.08, vitC: 2.0, mg: 22.0, k: 290.0, na: 95.0 },
+        { id: "pocari_200", name: "포카리스웨트 (200mL)", cat: "한식", carb: 12.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 4.0, vitD: 0.0, vitB1: 0.0, vitC: 0.0, mg: 2.0, k: 40.0, na: 98.0 },
+        { id: "pocari_500", name: "포카리스웨트 (500mL)", cat: "한식", carb: 30.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 10.0, vitD: 0.0, vitB1: 0.0, vitC: 0.0, mg: 5.0, k: 100.0, na: 245.0 },
+        { id: "protein", name: "프로틴 셰이크 (1스쿱)", cat: "한식", carb: 3.0, prot: 24.0, fat: 1.5, fe: 0.6, ca: 120.0, vitD: 0.5, vitB1: 0.08, vitC: 0.0, mg: 24.0, k: 180.0, na: 110.0 },
+        { id: "namul", name: "나물반찬 (1접시)", cat: "한식", carb: 4.0, prot: 2.5, fat: 1.2, fe: 1.8, ca: 85.0, vitD: 0.0, vitB1: 0.08, vitC: 36.0, mg: 42.0, k: 340.0, na: 210.0 },
+        { id: "doenjang", name: "된장찌개 (1인분)", cat: "한식", carb: 15.0, prot: 14.0, fat: 7.5, fe: 2.4, ca: 135.0, vitD: 0.0, vitB1: 0.12, vitC: 10.0, mg: 58.0, k: 520.0, na: 1320.0 },
+        { id: "samgak", name: "삼각김밥 (1개)", cat: "한식", carb: 36.0, prot: 5.2, fat: 4.5, fe: 0.6, ca: 18.0, vitD: 0.1, vitB1: 0.05, vitC: 1.0, mg: 14.0, k: 95.0, na: 460.0 },
+        { id: "food_001", name: "[한식] 현미밥 (1공기·210g)", cat: "한식", carb: 69.0, prot: 6.2, fat: 2.2, fe: 1.2, ca: 16, vitD: 0, vitB1: 0.24, vitC: 0, mg: 78, k: 220, na: 6 },
+        { id: "food_002", name: "[한식] 보리밥 (1공기·210g)", cat: "한식", carb: 67.5, prot: 5.8, fat: 1.5, fe: 1.5, ca: 22, vitD: 0, vitB1: 0.14, vitC: 0, mg: 52, k: 195, na: 7 },
+        { id: "food_003", name: "[한식] 콩나물밥 (1그릇)", cat: "한식", carb: 68.0, prot: 11.0, fat: 3.5, fe: 2.1, ca: 55, vitD: 0, vitB1: 0.18, vitC: 14, mg: 64, k: 340, na: 520 },
+        { id: "food_004", name: "[한식] 김치볶음밥 (1인분)", cat: "한식", carb: 72.0, prot: 13.5, fat: 16.0, fe: 1.9, ca: 68, vitD: 0.3, vitB1: 0.25, vitC: 18, mg: 42, k: 390, na: 1280 },
+        { id: "food_005", name: "[한식] 새우볶음밥 (1인분)", cat: "한식", carb: 68.0, prot: 17.5, fat: 14.5, fe: 1.8, ca: 72, vitD: 0.4, vitB1: 0.16, vitC: 6, mg: 46, k: 350, na: 1090 },
+        { id: "food_006", name: "[한식] 비빔밥 (1그릇)", cat: "한식", carb: 78.0, prot: 20.0, fat: 15.0, fe: 3.4, ca: 92, vitD: 0.4, vitB1: 0.32, vitC: 24, mg: 72, k: 580, na: 1180 },
+        { id: "food_007", name: "[한식] 육회비빔밥 (1그릇)", cat: "한식", carb: 74.0, prot: 28.0, fat: 17.5, fe: 4.1, ca: 78, vitD: 0.5, vitB1: 0.35, vitC: 14, mg: 68, k: 610, na: 1240 },
+        { id: "food_008", name: "[한식] 제육덮밥 (1그릇)", cat: "한식", carb: 84.0, prot: 29.0, fat: 21.0, fe: 2.5, ca: 52, vitD: 0.3, vitB1: 0.62, vitC: 12, mg: 54, k: 540, na: 1350 },
+        { id: "food_009", name: "[한식] 오징어덮밥 (1그릇)", cat: "한식", carb: 80.0, prot: 26.0, fat: 11.0, fe: 1.8, ca: 56, vitD: 0.2, vitB1: 0.18, vitC: 8, mg: 58, k: 490, na: 1290 },
+        { id: "food_010", name: "[한식] 불고기덮밥 (1그릇)", cat: "한식", carb: 82.0, prot: 27.5, fat: 18.0, fe: 3.2, ca: 48, vitD: 0.3, vitB1: 0.22, vitC: 6, mg: 52, k: 520, na: 1220 },
+        { id: "food_011", name: "[한식] 참치마요덮밥 (1그릇)", cat: "한식", carb: 81.0, prot: 22.0, fat: 22.0, fe: 1.5, ca: 36, vitD: 1.2, vitB1: 0.12, vitC: 2, mg: 40, k: 380, na: 940 },
+        { id: "food_012", name: "[한식] 소고기무국밥 (1그릇)", cat: "한식", carb: 66.0, prot: 21.0, fat: 11.5, fe: 2.6, ca: 44, vitD: 0.2, vitB1: 0.15, vitC: 8, mg: 42, k: 460, na: 1580 },
+        { id: "food_013", name: "[한식] 설렁탕 (1그릇)", cat: "한식", carb: 58.0, prot: 26.0, fat: 14.0, fe: 2.2, ca: 85, vitD: 0.3, vitB1: 0.12, vitC: 0, mg: 34, k: 340, na: 1490 },
+        { id: "food_014", name: "[한식] 곰탕 (1그릇)", cat: "한식", carb: 56.0, prot: 28.0, fat: 15.5, fe: 2.4, ca: 62, vitD: 0.3, vitB1: 0.14, vitC: 0, mg: 36, k: 360, na: 1420 },
+        { id: "food_015", name: "[한식] 갈비탕 (1그릇)", cat: "한식", carb: 48.0, prot: 34.0, fat: 24.0, fe: 3.8, ca: 54, vitD: 0.4, vitB1: 0.18, vitC: 2, mg: 44, k: 480, na: 1620 },
+        { id: "food_016", name: "[한식] 삼계탕 (1그릇)", cat: "한식", carb: 42.0, prot: 46.0, fat: 22.0, fe: 2.9, ca: 78, vitD: 0.5, vitB1: 0.24, vitC: 4, mg: 68, k: 620, na: 1550 },
+        { id: "food_017", name: "[한식] 닭죽 (1그릇)", cat: "한식", carb: 64.0, prot: 18.5, fat: 6.5, fe: 1.4, ca: 35, vitD: 0.2, vitB1: 0.12, vitC: 2, mg: 34, k: 290, na: 920 },
+        { id: "food_018", name: "[한식] 전복죽 (1그릇)", cat: "한식", carb: 62.0, prot: 15.0, fat: 5.5, fe: 2.8, ca: 48, vitD: 0.2, vitB1: 0.11, vitC: 2, mg: 42, k: 320, na: 960 },
+        { id: "food_019", name: "[한식] 잔치국수 (1그릇)", cat: "한식", carb: 74.0, prot: 14.0, fat: 4.2, fe: 1.6, ca: 45, vitD: 0.1, vitB1: 0.14, vitC: 6, mg: 32, k: 310, na: 1680 },
+        { id: "food_020", name: "[한식] 비빔국수 (1그릇)", cat: "한식", carb: 82.0, prot: 13.0, fat: 11.5, fe: 2.1, ca: 42, vitD: 0.2, vitB1: 0.18, vitC: 16, mg: 38, k: 390, na: 1540 },
+        { id: "food_021", name: "[한식] 칼국수 (1그릇)", cat: "한식", carb: 79.0, prot: 15.5, fat: 6.8, fe: 1.7, ca: 46, vitD: 0.1, vitB1: 0.14, vitC: 6, mg: 34, k: 320, na: 1790 },
+        { id: "food_022", name: "[한식] 물냉면 (1그릇)", cat: "한식", carb: 76.0, prot: 14.5, fat: 4.5, fe: 1.8, ca: 32, vitD: 0.1, vitB1: 0.1, vitC: 4, mg: 28, k: 260, na: 1820 },
+        { id: "food_023", name: "[한식] 비빔냉면 (1그릇)", cat: "한식", carb: 84.0, prot: 15.0, fat: 9.5, fe: 2.2, ca: 36, vitD: 0.2, vitB1: 0.14, vitC: 14, mg: 34, k: 350, na: 1690 },
+        { id: "food_024", name: "[한식] 콩국수 (1그릇)", cat: "한식", carb: 68.0, prot: 25.0, fat: 16.0, fe: 3.1, ca: 145, vitD: 0.2, vitB1: 0.28, vitC: 4, mg: 88, k: 560, na: 1120 },
+        { id: "food_025", name: "[한식] 떡국 (1그릇)", cat: "한식", carb: 76.0, prot: 14.0, fat: 7.0, fe: 1.5, ca: 42, vitD: 0.4, vitB1: 0.12, vitC: 2, mg: 28, k: 270, na: 1460 },
+        { id: "food_026", name: "[한식] 만둣국 (1그릇)", cat: "한식", carb: 72.0, prot: 19.0, fat: 13.5, fe: 2.1, ca: 68, vitD: 0.4, vitB1: 0.18, vitC: 6, mg: 40, k: 380, na: 1610 },
+        { id: "food_027", name: "[한식] 쫄면 (1그릇)", cat: "한식", carb: 85.0, prot: 13.5, fat: 10.5, fe: 1.9, ca: 38, vitD: 0.2, vitB1: 0.15, vitC: 12, mg: 34, k: 340, na: 1520 },
+        { id: "food_028", name: "[한식] 잔치국수 곱배기 (1그릇)", cat: "한식", carb: 96.0, prot: 18.0, fat: 5.5, fe: 2.1, ca: 56, vitD: 0.1, vitB1: 0.18, vitC: 7, mg: 40, k: 390, na: 2050 },
+        { id: "food_029", name: "[한식] 유부초밥 (4개)", cat: "한식", carb: 54.0, prot: 9.5, fat: 8.2, fe: 1.2, ca: 58, vitD: 0.1, vitB1: 0.1, vitC: 1, mg: 24, k: 190, na: 680 },
+        { id: "food_030", name: "[한식] 김밥 (1줄)", cat: "한식", carb: 66.0, prot: 12.0, fat: 11.5, fe: 1.8, ca: 76, vitD: 0.4, vitB1: 0.16, vitC: 8, mg: 36, k: 310, na: 890 },
+        { id: "food_031", name: "[한식] 참치김밥 (1줄)", cat: "한식", carb: 68.0, prot: 16.5, fat: 15.0, fe: 2.0, ca: 82, vitD: 0.9, vitB1: 0.18, vitC: 8, mg: 40, k: 340, na: 960 },
+        { id: "food_032", name: "[한식] 충무김밥 (1인분)", cat: "한식", carb: 78.0, prot: 13.0, fat: 6.5, fe: 1.9, ca: 54, vitD: 0.3, vitB1: 0.12, vitC: 12, mg: 30, k: 330, na: 1240 },
+        { id: "food_033", name: "[한식] 주먹밥 (2개)", cat: "한식", carb: 58.0, prot: 8.0, fat: 6.0, fe: 0.9, ca: 28, vitD: 0.2, vitB1: 0.08, vitC: 2, mg: 22, k: 160, na: 540 },
+        { id: "food_034", name: "[한식] 곤드레밥 (1그릇)", cat: "한식", carb: 70.0, prot: 10.5, fat: 5.5, fe: 2.8, ca: 84, vitD: 0.0, vitB1: 0.16, vitC: 10, mg: 58, k: 440, na: 610 },
+        { id: "food_035", name: "[한식] 굴밥 (1그릇)", cat: "한식", carb: 69.0, prot: 17.0, fat: 5.0, fe: 4.2, ca: 65, vitD: 0.2, vitB1: 0.18, vitC: 6, mg: 54, k: 420, na: 740 },
+        { id: "food_036", name: "[한식] 김치찌개 (1인분)", cat: "한식", carb: 14.0, prot: 18.0, fat: 16.5, fe: 2.3, ca: 88, vitD: 0.3, vitB1: 0.28, vitC: 24, mg: 46, k: 540, na: 1890 },
+        { id: "food_037", name: "[한식] 순두부찌개 (1인분)", cat: "한식", carb: 13.0, prot: 19.0, fat: 15.0, fe: 3.4, ca: 190, vitD: 0.4, vitB1: 0.18, vitC: 12, mg: 72, k: 480, na: 1720 },
+        { id: "food_038", name: "[한식] 부대찌개 (1인분)", cat: "한식", carb: 22.0, prot: 23.0, fat: 24.0, fe: 2.5, ca: 112, vitD: 0.5, vitB1: 0.36, vitC: 14, mg: 52, k: 510, na: 2240 },
+        { id: "food_039", name: "[한식] 청국장찌개 (1인분)", cat: "한식", carb: 15.0, prot: 22.0, fat: 12.5, fe: 4.6, ca: 145, vitD: 0.2, vitB1: 0.26, vitC: 8, mg: 92, k: 680, na: 1640 },
+        { id: "food_040", name: "[한식] 육개장 (1인분)", cat: "한식", carb: 16.0, prot: 24.0, fat: 17.0, fe: 3.2, ca: 58, vitD: 0.3, vitB1: 0.18, vitC: 14, mg: 48, k: 520, na: 1950 },
+        { id: "food_041", name: "[한식] 갈비찜 (1인분)", cat: "한식", carb: 24.0, prot: 38.0, fat: 28.0, fe: 4.2, ca: 62, vitD: 0.4, vitB1: 0.2, vitC: 4, mg: 50, k: 560, na: 1420 },
+        { id: "food_042", name: "[한식] 감자탕 (1인분)", cat: "한식", carb: 21.0, prot: 32.0, fat: 22.0, fe: 3.5, ca: 96, vitD: 0.4, vitB1: 0.34, vitC: 18, mg: 66, k: 720, na: 1880 },
+        { id: "food_043", name: "[한식] 추어탕 (1인분)", cat: "한식", carb: 18.0, prot: 27.0, fat: 12.0, fe: 3.8, ca: 340, vitD: 1.2, vitB1: 0.18, vitC: 6, mg: 76, k: 490, na: 1760 },
+        { id: "food_044", name: "[한식] 미역국 (소고기·1그릇)", cat: "한식", carb: 5.0, prot: 11.0, fat: 7.5, fe: 2.8, ca: 118, vitD: 0.1, vitB1: 0.08, vitC: 4, mg: 42, k: 380, na: 1240 },
+        { id: "food_045", name: "[한식] 북엇국 (1그릇)", cat: "한식", carb: 4.0, prot: 16.0, fat: 2.5, fe: 1.2, ca: 48, vitD: 0.1, vitB1: 0.06, vitC: 1, mg: 28, k: 290, na: 1380 },
+        { id: "food_046", name: "[한식] 콩나물국 (1그릇)", cat: "한식", carb: 5.0, prot: 5.5, fat: 1.2, fe: 1.1, ca: 38, vitD: 0.0, vitB1: 0.09, vitC: 12, mg: 24, k: 260, na: 1180 },
+        { id: "food_047", name: "[한식] 무국 (1그릇)", cat: "한식", carb: 6.0, prot: 6.0, fat: 2.0, fe: 0.8, ca: 26, vitD: 0.0, vitB1: 0.06, vitC: 10, mg: 18, k: 240, na: 1150 },
+        { id: "food_048", name: "[한식] 동태찌개 (1인분)", cat: "한식", carb: 11.0, prot: 25.0, fat: 6.5, fe: 1.7, ca: 72, vitD: 0.8, vitB1: 0.14, vitC: 14, mg: 52, k: 540, na: 1820 },
+        { id: "food_049", name: "[한식] 오징어국 (1그릇)", cat: "한식", carb: 5.0, prot: 14.0, fat: 1.8, fe: 0.9, ca: 28, vitD: 0.1, vitB1: 0.06, vitC: 3, mg: 28, k: 250, na: 1290 },
+        { id: "food_050", name: "[한식] 닭볶음탕 (1인분)", cat: "한식", carb: 22.0, prot: 36.0, fat: 16.0, fe: 2.6, ca: 56, vitD: 0.3, vitB1: 0.22, vitC: 20, mg: 64, k: 680, na: 1480 },
+        { id: "food_051", name: "[한식] 해물탕 (1인분)", cat: "한식", carb: 14.0, prot: 29.0, fat: 7.0, fe: 3.5, ca: 98, vitD: 0.6, vitB1: 0.16, vitC: 16, mg: 66, k: 610, na: 1920 },
+        { id: "food_052", name: "[한식] 알탕 (1인분)", cat: "한식", carb: 12.0, prot: 28.0, fat: 9.0, fe: 3.2, ca: 82, vitD: 2.4, vitB1: 0.22, vitC: 12, mg: 54, k: 520, na: 1860 },
+        { id: "food_053", name: "[한식] 시래기국 (1그릇)", cat: "한식", carb: 9.0, prot: 8.5, fat: 4.5, fe: 2.4, ca: 132, vitD: 0.0, vitB1: 0.1, vitC: 14, mg: 44, k: 410, na: 1260 },
+        { id: "food_054", name: "[한식] 달걀국 (1그릇)", cat: "한식", carb: 3.0, prot: 9.0, fat: 6.0, fe: 1.1, ca: 36, vitD: 1.1, vitB1: 0.05, vitC: 1, mg: 14, k: 140, na: 1090 },
+        { id: "food_055", name: "[한식] 차돌된장찌개 (1인분)", cat: "한식", carb: 16.0, prot: 21.0, fat: 18.0, fe: 2.7, ca: 138, vitD: 0.2, vitB1: 0.16, vitC: 11, mg: 60, k: 560, na: 1780 },
+        { id: "food_056", name: "[한식] 돼지고기김치찜 (1인분)", cat: "한식", carb: 18.0, prot: 32.0, fat: 26.0, fe: 2.8, ca: 92, vitD: 0.4, vitB1: 0.48, vitC: 22, mg: 52, k: 580, na: 1650 },
+        { id: "food_057", name: "[한식] 갈치조림 (1인분)", cat: "한식", carb: 15.0, prot: 26.0, fat: 14.0, fe: 2.1, ca: 88, vitD: 1.4, vitB1: 0.14, vitC: 10, mg: 52, k: 490, na: 1520 },
+        { id: "food_058", name: "[한식] 고등어조림 (1인분)", cat: "한식", carb: 14.0, prot: 28.0, fat: 19.0, fe: 2.4, ca: 76, vitD: 4.2, vitB1: 0.18, vitC: 10, mg: 58, k: 520, na: 1490 },
+        { id: "food_059", name: "[한식] 두부조림 (1인분)", cat: "한식", carb: 10.0, prot: 16.0, fat: 10.5, fe: 2.8, ca: 165, vitD: 0.0, vitB1: 0.12, vitC: 6, mg: 62, k: 340, na: 1120 },
+        { id: "food_060", name: "[한식] 감자조림 (1인분)", cat: "한식", carb: 28.0, prot: 4.5, fat: 5.0, fe: 1.2, ca: 22, vitD: 0.0, vitB1: 0.12, vitC: 18, mg: 32, k: 460, na: 820 },
+        { id: "food_061", name: "[한식] 소불고기 (1인분)", cat: "한식", carb: 16.0, prot: 26.0, fat: 14.5, fe: 3.1, ca: 34, vitD: 0.2, vitB1: 0.16, vitC: 6, mg: 42, k: 460, na: 940 },
+        { id: "food_062", name: "[한식] 돼지불백 (1인분)", cat: "한식", carb: 17.0, prot: 28.0, fat: 19.5, fe: 2.1, ca: 32, vitD: 0.3, vitB1: 0.64, vitC: 10, mg: 40, k: 480, na: 1020 },
+        { id: "food_063", name: "[한식] 삼겹살 구이 (150g)", cat: "한식", carb: 0.0, prot: 24.0, fat: 52.0, fe: 1.1, ca: 12, vitD: 0.4, vitB1: 0.56, vitC: 0, mg: 24, k: 340, na: 95 },
+        { id: "food_064", name: "[한식] 목살 구이 (150g)", cat: "한식", carb: 0.0, prot: 29.0, fat: 26.0, fe: 1.4, ca: 14, vitD: 0.4, vitB1: 0.72, vitC: 0, mg: 32, k: 440, na: 85 },
+        { id: "food_065", name: "[한식] 소등심 구이 (150g)", cat: "한식", carb: 0.0, prot: 31.0, fat: 28.0, fe: 3.4, ca: 15, vitD: 0.3, vitB1: 0.14, vitC: 0, mg: 34, k: 460, na: 82 },
+        { id: "food_066", name: "[한식] 오리훈제 (150g)", cat: "한식", carb: 1.5, prot: 27.0, fat: 24.0, fe: 3.2, ca: 18, vitD: 0.2, vitB1: 0.28, vitC: 0, mg: 30, k: 380, na: 920 },
+        { id: "food_067", name: "[한식] 고등어구이 (1토막)", cat: "한식", carb: 0.0, prot: 24.0, fat: 18.0, fe: 1.5, ca: 38, vitD: 5.5, vitB1: 0.14, vitC: 0, mg: 42, k: 390, na: 420 },
+        { id: "food_068", name: "[한식] 삼치구이 (1토막)", cat: "한식", carb: 0.0, prot: 25.0, fat: 12.0, fe: 1.2, ca: 28, vitD: 3.8, vitB1: 0.14, vitC: 0, mg: 40, k: 380, na: 390 },
+        { id: "food_069", name: "[한식] 연어구이 (150g)", cat: "한식", carb: 0.0, prot: 32.0, fat: 19.5, fe: 1.0, ca: 24, vitD: 12.0, vitB1: 0.28, vitC: 0, mg: 44, k: 540, na: 340 },
+        { id: "food_070", name: "[한식] 갈치구이 (1토막)", cat: "한식", carb: 0.0, prot: 23.0, fat: 8.5, fe: 1.1, ca: 44, vitD: 1.5, vitB1: 0.1, vitC: 0, mg: 36, k: 360, na: 410 },
+        { id: "food_071", name: "[한식] 조기구이 (1마리)", cat: "한식", carb: 0.0, prot: 21.0, fat: 6.5, fe: 1.2, ca: 52, vitD: 1.2, vitB1: 0.12, vitC: 0, mg: 34, k: 320, na: 440 },
+        { id: "food_072", name: "[한식] 장어구이 (150g)", cat: "한식", carb: 4.0, prot: 28.0, fat: 24.0, fe: 1.4, ca: 65, vitD: 14.0, vitB1: 0.65, vitC: 0, mg: 38, k: 420, na: 680 },
+        { id: "food_073", name: "[한식] 계란말이 (3조각)", cat: "한식", carb: 3.0, prot: 13.5, fat: 12.0, fe: 1.8, ca: 58, vitD: 2.2, vitB1: 0.09, vitC: 2, mg: 16, k: 160, na: 420 },
+        { id: "food_074", name: "[한식] 계란찜 (1그릇)", cat: "한식", carb: 2.5, prot: 13.0, fat: 9.5, fe: 1.7, ca: 54, vitD: 2.0, vitB1: 0.08, vitC: 1, mg: 16, k: 155, na: 580 },
+        { id: "food_075", name: "[한식] 두부부침 (150g)", cat: "한식", carb: 4.0, prot: 14.5, fat: 8.5, fe: 2.5, ca: 160, vitD: 0.0, vitB1: 0.1, vitC: 0, mg: 56, k: 260, na: 220 },
+        { id: "food_076", name: "[한식] 콩자반 (1접시)", cat: "한식", carb: 18.0, prot: 9.5, fat: 4.5, fe: 2.6, ca: 54, vitD: 0.0, vitB1: 0.18, vitC: 0, mg: 58, k: 340, na: 540 },
+        { id: "food_077", name: "[한식] 멸치볶음 (1접시)", cat: "한식", carb: 9.0, prot: 14.0, fat: 6.5, fe: 2.8, ca: 380, vitD: 0.8, vitB1: 0.08, vitC: 0, mg: 74, k: 260, na: 690 },
+        { id: "food_078", name: "[한식] 진미채볶음 (1접시)", cat: "한식", carb: 16.0, prot: 11.0, fat: 5.5, fe: 1.1, ca: 26, vitD: 0.1, vitB1: 0.06, vitC: 0, mg: 24, k: 180, na: 640 },
+        { id: "food_079", name: "[한식] 시금치나물 (1접시)", cat: "한식", carb: 3.5, prot: 3.2, fat: 2.5, fe: 2.6, ca: 98, vitD: 0.0, vitB1: 0.08, vitC: 28, mg: 72, k: 460, na: 240 },
+        { id: "food_080", name: "[한식] 콩나물무침 (1접시)", cat: "한식", carb: 4.5, prot: 3.8, fat: 2.2, fe: 1.0, ca: 38, vitD: 0.0, vitB1: 0.1, vitC: 14, mg: 26, k: 240, na: 290 },
+        { id: "food_081", name: "[한식] 숙주나물 (1접시)", cat: "한식", carb: 4.0, prot: 2.8, fat: 1.8, fe: 0.8, ca: 24, vitD: 0.0, vitB1: 0.08, vitC: 10, mg: 22, k: 190, na: 260 },
+        { id: "food_082", name: "[한식] 배추김치 (50g)", cat: "한식", carb: 2.2, prot: 1.0, fat: 0.3, fe: 0.6, ca: 26, vitD: 0.0, vitB1: 0.04, vitC: 12, mg: 14, k: 140, na: 420 },
+        { id: "food_083", name: "[한식] 깍두기 (60g)", cat: "한식", carb: 4.8, prot: 0.8, fat: 0.2, fe: 0.4, ca: 22, vitD: 0.0, vitB1: 0.04, vitC: 14, mg: 12, k: 150, na: 480 },
+        { id: "food_084", name: "[한식] 잡채 (1인분)", cat: "한식", carb: 48.0, prot: 11.0, fat: 12.5, fe: 2.1, ca: 42, vitD: 0.2, vitB1: 0.14, vitC: 14, mg: 34, k: 320, na: 860 },
+        { id: "food_085", name: "[한식] 떡갈비 (1장)", cat: "한식", carb: 14.0, prot: 22.0, fat: 16.5, fe: 2.4, ca: 28, vitD: 0.2, vitB1: 0.22, vitC: 2, mg: 32, k: 340, na: 690 },
+        { id: "food_086", name: "[한식] 보쌈 (150g)", cat: "한식", carb: 0.0, prot: 27.0, fat: 28.0, fe: 1.5, ca: 18, vitD: 0.4, vitB1: 0.68, vitC: 0, mg: 32, k: 420, na: 140 },
+        { id: "food_087", name: "[한식] 족발 (150g)", cat: "한식", carb: 2.0, prot: 34.0, fat: 22.0, fe: 1.8, ca: 42, vitD: 0.3, vitB1: 0.44, vitC: 0, mg: 28, k: 310, na: 760 },
+        { id: "food_088", name: "[한식] 닭강정 (소·150g)", cat: "한식", carb: 46.0, prot: 22.0, fat: 19.0, fe: 1.4, ca: 28, vitD: 0.2, vitB1: 0.14, vitC: 4, mg: 36, k: 320, na: 780 },
+        { id: "food_089", name: "[한식] 양념치킨 (3조각)", cat: "한식", carb: 32.0, prot: 28.0, fat: 26.0, fe: 1.5, ca: 32, vitD: 0.3, vitB1: 0.14, vitC: 3, mg: 38, k: 340, na: 890 },
+        { id: "food_090", name: "[한식] 후라이드치킨 (3조각)", cat: "한식", carb: 18.0, prot: 30.0, fat: 28.0, fe: 1.4, ca: 26, vitD: 0.3, vitB1: 0.14, vitC: 0, mg: 36, k: 330, na: 640 },
+        { id: "food_091", name: "[한식] 감자전 (1장)", cat: "한식", carb: 34.0, prot: 4.5, fat: 11.0, fe: 1.1, ca: 24, vitD: 0.1, vitB1: 0.14, vitC: 18, mg: 32, k: 460, na: 480 },
+        { id: "food_092", name: "[한식] 해물파전 (1장)", cat: "한식", carb: 38.0, prot: 13.0, fat: 14.0, fe: 1.8, ca: 54, vitD: 0.4, vitB1: 0.12, vitC: 12, mg: 38, k: 320, na: 720 },
+        { id: "food_093", name: "[한식] 김치전 (1장)", cat: "한식", carb: 32.0, prot: 6.5, fat: 12.5, fe: 1.2, ca: 48, vitD: 0.2, vitB1: 0.1, vitC: 16, mg: 26, k: 280, na: 690 },
+        { id: "food_094", name: "[한식] 떡볶이 (1인분)", cat: "한식", carb: 78.0, prot: 9.0, fat: 6.5, fe: 1.2, ca: 48, vitD: 0.0, vitB1: 0.06, vitC: 8, mg: 24, k: 260, na: 1180 },
+        { id: "food_095", name: "[한식] 라볶이 (1인분)", cat: "한식", carb: 96.0, prot: 14.0, fat: 14.0, fe: 1.8, ca: 62, vitD: 0.1, vitB1: 0.12, vitC: 10, mg: 34, k: 340, na: 1640 },
+        { id: "food_096", name: "[일식] 연어초밥 (8피스)", cat: "일식", carb: 62.0, prot: 24.0, fat: 14.0, fe: 1.1, ca: 42, vitD: 8.0, vitB1: 0.18, vitC: 2, mg: 42, k: 440, na: 680 },
+        { id: "food_097", name: "[일식] 모둠초밥 (10피스)", cat: "일식", carb: 78.0, prot: 28.0, fat: 10.5, fe: 1.5, ca: 56, vitD: 5.5, vitB1: 0.18, vitC: 3, mg: 46, k: 460, na: 820 },
+        { id: "food_098", name: "[일식] 규동 (1그릇)", cat: "일식", carb: 82.0, prot: 25.0, fat: 18.0, fe: 2.8, ca: 44, vitD: 0.3, vitB1: 0.18, vitC: 4, mg: 44, k: 480, na: 1280 },
+        { id: "food_099", name: "[일식] 가츠동 (1그릇)", cat: "일식", carb: 88.0, prot: 31.0, fat: 25.0, fe: 2.3, ca: 52, vitD: 0.8, vitB1: 0.56, vitC: 4, mg: 46, k: 490, na: 1460 },
+        { id: "food_100", name: "[일식] 연어덮밥 사케동 (1그릇)", cat: "일식", carb: 76.0, prot: 32.0, fat: 18.5, fe: 1.2, ca: 44, vitD: 11.0, vitB1: 0.24, vitC: 4, mg: 48, k: 560, na: 860 },
+        { id: "food_101", name: "[일식] 장어덮밥 우나기동 (1그릇)", cat: "일식", carb: 84.0, prot: 29.0, fat: 22.0, fe: 1.6, ca: 68, vitD: 13.0, vitB1: 0.58, vitC: 2, mg: 46, k: 490, na: 1140 },
+        { id: "food_102", name: "[일식] 텐동 (1그릇)", cat: "일식", carb: 86.0, prot: 20.0, fat: 24.0, fe: 1.8, ca: 46, vitD: 0.4, vitB1: 0.14, vitC: 8, mg: 38, k: 380, na: 1180 },
+        { id: "food_103", name: "[일식] 돈코츠라멘 (1그릇)", cat: "일식", carb: 72.0, prot: 28.0, fat: 26.0, fe: 2.4, ca: 58, vitD: 0.9, vitB1: 0.48, vitC: 4, mg: 46, k: 440, na: 2180 },
+        { id: "food_104", name: "[일식] 쇼유라멘 (1그릇)", cat: "일식", carb: 68.0, prot: 22.0, fat: 12.0, fe: 2.0, ca: 44, vitD: 0.8, vitB1: 0.26, vitC: 4, mg: 38, k: 360, na: 1980 },
+        { id: "food_105", name: "[일식] 미소라멘 (1그릇)", cat: "일식", carb: 70.0, prot: 23.0, fat: 15.0, fe: 2.2, ca: 68, vitD: 0.8, vitB1: 0.28, vitC: 6, mg: 48, k: 420, na: 2060 },
+        { id: "food_106", name: "[일식] 가케우동 (1그릇)", cat: "일식", carb: 66.0, prot: 11.0, fat: 1.8, fe: 1.1, ca: 28, vitD: 0.0, vitB1: 0.08, vitC: 2, mg: 22, k: 180, na: 1540 },
+        { id: "food_107", name: "[일식] 튀김우동 (1그릇)", cat: "일식", carb: 78.0, prot: 14.5, fat: 12.5, fe: 1.4, ca: 36, vitD: 0.2, vitB1: 0.1, vitC: 4, mg: 28, k: 240, na: 1790 },
+        { id: "food_108", name: "[일식] 냉모밀 (1그릇)", cat: "일식", carb: 72.0, prot: 15.0, fat: 2.5, fe: 1.6, ca: 32, vitD: 0.0, vitB1: 0.14, vitC: 4, mg: 48, k: 280, na: 1420 },
+        { id: "food_109", name: "[일식] 야키소바 (1인분)", cat: "일식", carb: 76.0, prot: 18.0, fat: 16.0, fe: 1.9, ca: 44, vitD: 0.2, vitB1: 0.22, vitC: 14, mg: 38, k: 360, na: 1340 },
+        { id: "food_110", name: "[일식] 오코노미야키 (1장)", cat: "일식", carb: 54.0, prot: 19.0, fat: 18.5, fe: 2.2, ca: 92, vitD: 0.8, vitB1: 0.24, vitC: 22, mg: 42, k: 410, na: 1120 },
+        { id: "food_111", name: "[일식] 타코야키 (6알)", cat: "일식", carb: 42.0, prot: 11.0, fat: 11.5, fe: 1.2, ca: 34, vitD: 0.4, vitB1: 0.1, vitC: 2, mg: 24, k: 220, na: 720 },
+        { id: "food_112", name: "[일식] 치킨가라아게 (150g)", cat: "일식", carb: 16.0, prot: 27.0, fat: 21.0, fe: 1.4, ca: 24, vitD: 0.3, vitB1: 0.14, vitC: 1, mg: 36, k: 340, na: 760 },
+        { id: "food_113", name: "[일식] 사케동 미니 (1그릇)", cat: "일식", carb: 58.0, prot: 22.0, fat: 13.0, fe: 0.9, ca: 34, vitD: 8.0, vitB1: 0.18, vitC: 3, mg: 36, k: 420, na: 640 },
+        { id: "food_114", name: "[일식] 회덮밥 (1그릇)", cat: "일식", carb: 74.0, prot: 28.0, fat: 11.0, fe: 1.8, ca: 56, vitD: 3.5, vitB1: 0.16, vitC: 18, mg: 48, k: 520, na: 980 },
+        { id: "food_115", name: "[일식] 일본식카레라이스 (1그릇)", cat: "일식", carb: 86.0, prot: 18.0, fat: 20.0, fe: 2.2, ca: 42, vitD: 0.2, vitB1: 0.18, vitC: 12, mg: 42, k: 440, na: 1420 },
+        { id: "food_116", name: "[일식] 돈까스카레라이스 (1그릇)", cat: "일식", carb: 98.0, prot: 32.0, fat: 34.0, fe: 2.9, ca: 56, vitD: 0.4, vitB1: 0.56, vitC: 12, mg: 52, k: 560, na: 1840 },
+        { id: "food_117", name: "[일식] 오야코동 (1그릇)", cat: "일식", carb: 76.0, prot: 30.0, fat: 12.5, fe: 2.3, ca: 62, vitD: 1.6, vitB1: 0.2, vitC: 4, mg: 42, k: 430, na: 1180 },
+        { id: "food_118", name: "[일식] 소바마끼 (6피스)", cat: "일식", carb: 52.0, prot: 12.0, fat: 6.0, fe: 1.4, ca: 44, vitD: 1.0, vitB1: 0.14, vitC: 6, mg: 34, k: 280, na: 620 },
+        { id: "food_119", name: "[일식] 계란초밥 (4피스)", cat: "일식", carb: 44.0, prot: 11.0, fat: 6.5, fe: 1.1, ca: 38, vitD: 1.2, vitB1: 0.08, vitC: 1, mg: 18, k: 160, na: 480 },
+        { id: "food_120", name: "[일식] 새우튀김 (3마리)", cat: "일식", carb: 22.0, prot: 14.0, fat: 13.5, fe: 0.9, ca: 36, vitD: 0.2, vitB1: 0.06, vitC: 1, mg: 24, k: 180, na: 460 },
+        { id: "food_121", name: "[일식] 고로케 (2개)", cat: "일식", carb: 38.0, prot: 8.5, fat: 14.5, fe: 1.2, ca: 28, vitD: 0.2, vitB1: 0.12, vitC: 10, mg: 28, k: 320, na: 540 },
+        { id: "food_122", name: "[일식] 미소시루 (1그릇)", cat: "일식", carb: 6.0, prot: 5.0, fat: 2.0, fe: 0.8, ca: 42, vitD: 0.0, vitB1: 0.04, vitC: 1, mg: 22, k: 180, na: 860 },
+        { id: "food_123", name: "[일식] 차완무시 (1그릇)", cat: "일식", carb: 4.0, prot: 11.0, fat: 6.5, fe: 1.2, ca: 44, vitD: 1.4, vitB1: 0.06, vitC: 2, mg: 16, k: 150, na: 520 },
+        { id: "food_124", name: "[일식] 에다마메 (100g)", cat: "일식", carb: 9.0, prot: 11.5, fat: 5.0, fe: 2.3, ca: 64, vitD: 0.0, vitB1: 0.2, vitC: 6, mg: 64, k: 435, na: 15 },
+        { id: "food_125", name: "[일식] 규카츠 (150g)", cat: "일식", carb: 14.0, prot: 32.0, fat: 24.0, fe: 3.2, ca: 24, vitD: 0.3, vitB1: 0.16, vitC: 2, mg: 38, k: 440, na: 560 },
+        { id: "food_126", name: "[일식] 마제소바 (1그릇)", cat: "일식", carb: 84.0, prot: 24.0, fat: 22.0, fe: 2.4, ca: 52, vitD: 0.6, vitB1: 0.38, vitC: 8, mg: 42, k: 390, na: 1740 },
+        { id: "food_127", name: "[일식] 붓카케우동 (1그릇)", cat: "일식", carb: 72.0, prot: 12.5, fat: 2.4, fe: 1.2, ca: 30, vitD: 0.0, vitB1: 0.09, vitC: 3, mg: 24, k: 210, na: 1320 },
+        { id: "food_128", name: "[일식] 유부우동 (1그릇)", cat: "일식", carb: 76.0, prot: 14.5, fat: 7.5, fe: 1.5, ca: 58, vitD: 0.1, vitB1: 0.1, vitC: 2, mg: 28, k: 220, na: 1680 },
+        { id: "food_129", name: "[일식] 연어샐러드 (1접시)", cat: "일식", carb: 12.0, prot: 22.0, fat: 14.0, fe: 1.2, ca: 56, vitD: 7.0, vitB1: 0.16, vitC: 28, mg: 38, k: 480, na: 420 },
+        { id: "food_130", name: "[일식] 참치타다키 (120g)", cat: "일식", carb: 2.0, prot: 30.0, fat: 4.5, fe: 1.4, ca: 18, vitD: 2.0, vitB1: 0.16, vitC: 1, mg: 44, k: 460, na: 390 },
+        { id: "food_131", name: "[중식] 짜장면 (1그릇)", cat: "중식", carb: 96.0, prot: 19.0, fat: 18.0, fe: 2.4, ca: 44, vitD: 0.2, vitB1: 0.18, vitC: 6, mg: 38, k: 340, na: 1680 },
+        { id: "food_132", name: "[중식] 간짜장 (1그릇)", cat: "중식", carb: 98.0, prot: 22.0, fat: 21.0, fe: 2.6, ca: 48, vitD: 0.3, vitB1: 0.22, vitC: 8, mg: 42, k: 380, na: 1790 },
+        { id: "food_133", name: "[중식] 짬뽕 (1그릇)", cat: "중식", carb: 76.0, prot: 24.0, fat: 14.5, fe: 2.8, ca: 68, vitD: 0.6, vitB1: 0.18, vitC: 18, mg: 48, k: 520, na: 2480 },
+        { id: "food_134", name: "[중식] 짬뽕밥 (1그릇)", cat: "중식", carb: 82.0, prot: 23.0, fat: 13.0, fe: 2.7, ca: 64, vitD: 0.5, vitB1: 0.16, vitC: 16, mg: 46, k: 490, na: 2360 },
+        { id: "food_135", name: "[중식] 볶음밥·짜장소스 (1그릇)", cat: "중식", carb: 94.0, prot: 21.0, fat: 20.5, fe: 2.3, ca: 52, vitD: 0.4, vitB1: 0.2, vitC: 8, mg: 42, k: 380, na: 1820 },
+        { id: "food_136", name: "[중식] 탕수육 (소·150g)", cat: "중식", carb: 44.0, prot: 18.0, fat: 21.0, fe: 1.4, ca: 26, vitD: 0.2, vitB1: 0.34, vitC: 8, mg: 30, k: 310, na: 680 },
+        { id: "food_137", name: "[중식] 깐풍기 (150g)", cat: "중식", carb: 26.0, prot: 26.0, fat: 22.0, fe: 1.5, ca: 32, vitD: 0.3, vitB1: 0.16, vitC: 14, mg: 38, k: 360, na: 960 },
+        { id: "food_138", name: "[중식] 라조기 (150g)", cat: "중식", carb: 24.0, prot: 27.0, fat: 23.0, fe: 1.6, ca: 34, vitD: 0.3, vitB1: 0.16, vitC: 16, mg: 40, k: 380, na: 1020 },
+        { id: "food_139", name: "[중식] 마파두부덮밥 (1그릇)", cat: "중식", carb: 82.0, prot: 24.0, fat: 19.5, fe: 3.6, ca: 168, vitD: 0.0, vitB1: 0.16, vitC: 10, mg: 74, k: 480, na: 1540 },
+        { id: "food_140", name: "[중식] 고추잡채·꽃빵 (1인분)", cat: "중식", carb: 64.0, prot: 24.0, fat: 16.5, fe: 2.2, ca: 46, vitD: 0.2, vitB1: 0.24, vitC: 26, mg: 42, k: 440, na: 1180 },
+        { id: "food_141", name: "[중식] 유산슬덮밥 (1그릇)", cat: "중식", carb: 80.0, prot: 25.0, fat: 13.5, fe: 2.4, ca: 52, vitD: 0.3, vitB1: 0.18, vitC: 12, mg: 44, k: 420, na: 1380 },
+        { id: "food_142", name: "[중식] 양장피 (1인분)", cat: "중식", carb: 34.0, prot: 24.0, fat: 14.0, fe: 2.1, ca: 68, vitD: 0.4, vitB1: 0.16, vitC: 24, mg: 42, k: 420, na: 1140 },
+        { id: "food_143", name: "[중식] 팔보채 (1인분)", cat: "중식", carb: 22.0, prot: 28.0, fat: 15.0, fe: 2.5, ca: 76, vitD: 0.5, vitB1: 0.18, vitC: 18, mg: 48, k: 460, na: 1280 },
+        { id: "food_144", name: "[중식] 크림새우 (150g)", cat: "중식", carb: 32.0, prot: 20.0, fat: 26.0, fe: 1.6, ca: 64, vitD: 0.4, vitB1: 0.1, vitC: 4, mg: 36, k: 300, na: 740 },
+        { id: "food_145", name: "[중식] 칠리새우 (150g)", cat: "중식", carb: 28.0, prot: 21.0, fat: 15.0, fe: 1.6, ca: 58, vitD: 0.3, vitB1: 0.1, vitC: 10, mg: 34, k: 320, na: 860 },
+        { id: "food_146", name: "[중식] 마라탕 (1그릇)", cat: "중식", carb: 32.0, prot: 26.0, fat: 24.0, fe: 3.8, ca: 124, vitD: 0.4, vitB1: 0.24, vitC: 16, mg: 78, k: 560, na: 2320 },
+        { id: "food_147", name: "[중식] 마라샹궈 (1인분)", cat: "중식", carb: 28.0, prot: 30.0, fat: 28.0, fe: 4.1, ca: 118, vitD: 0.5, vitB1: 0.26, vitC: 18, mg: 76, k: 580, na: 2180 },
+        { id: "food_148", name: "[중식] 꿔바로우 (150g)", cat: "중식", carb: 48.0, prot: 17.0, fat: 18.0, fe: 1.3, ca: 24, vitD: 0.2, vitB1: 0.32, vitC: 6, mg: 28, k: 280, na: 620 },
+        { id: "food_149", name: "[중식] 군만두 (6개)", cat: "중식", carb: 42.0, prot: 13.0, fat: 15.0, fe: 1.5, ca: 36, vitD: 0.3, vitB1: 0.16, vitC: 4, mg: 26, k: 240, na: 680 },
+        { id: "food_150", name: "[중식] 물만두 (8개)", cat: "중식", carb: 40.0, prot: 12.5, fat: 9.5, fe: 1.4, ca: 32, vitD: 0.2, vitB1: 0.14, vitC: 3, mg: 24, k: 220, na: 640 },
+        { id: "food_151", name: "[중식] 딤섬 샤오마이 (4개)", cat: "중식", carb: 26.0, prot: 13.0, fat: 10.5, fe: 1.3, ca: 38, vitD: 0.2, vitB1: 0.12, vitC: 2, mg: 24, k: 220, na: 560 },
+        { id: "food_152", name: "[중식] 계란볶음밥 (1그릇)", cat: "중식", carb: 76.0, prot: 16.0, fat: 14.5, fe: 1.8, ca: 46, vitD: 1.2, vitB1: 0.14, vitC: 4, mg: 32, k: 280, na: 980 },
+        { id: "food_153", name: "[중식] 동파육 (150g)", cat: "중식", carb: 14.0, prot: 26.0, fat: 38.0, fe: 1.8, ca: 28, vitD: 0.4, vitB1: 0.42, vitC: 0, mg: 28, k: 340, na: 920 },
+        { id: "food_154", name: "[중식] 소고기청경채볶음 (1인분)", cat: "중식", carb: 12.0, prot: 28.0, fat: 14.0, fe: 3.6, ca: 112, vitD: 0.2, vitB1: 0.18, vitC: 28, mg: 48, k: 520, na: 880 },
+        { id: "food_155", name: "[중식] 가지덮밥 (1그릇)", cat: "중식", carb: 78.0, prot: 14.0, fat: 15.5, fe: 1.4, ca: 36, vitD: 0.1, vitB1: 0.14, vitC: 10, mg: 34, k: 380, na: 1120 },
+        { id: "food_156", name: "[중식] 울면 (1그릇)", cat: "중식", carb: 74.0, prot: 19.0, fat: 9.0, fe: 2.1, ca: 52, vitD: 0.3, vitB1: 0.14, vitC: 12, mg: 36, k: 360, na: 1960 },
+        { id: "food_157", name: "[중식] 잡채밥 (1그릇)", cat: "중식", carb: 88.0, prot: 17.0, fat: 15.0, fe: 2.2, ca: 48, vitD: 0.2, vitB1: 0.16, vitC: 12, mg: 38, k: 360, na: 1340 },
+        { id: "food_158", name: "[중식] 멘보샤 (2조각)", cat: "중식", carb: 32.0, prot: 12.0, fat: 18.0, fe: 1.2, ca: 38, vitD: 0.2, vitB1: 0.1, vitC: 2, mg: 22, k: 180, na: 520 },
+        { id: "food_159", name: "[중식] 칭따오 맥주 (330mL)", cat: "중식", carb: 10.0, prot: 1.0, fat: 0.0, fe: 0.0, ca: 14, vitD: 0, vitB1: 0.01, vitC: 0, mg: 20, k: 90, na: 15 },
+        { id: "food_160", name: "[중식] 우육면 (1그릇)", cat: "중식", carb: 72.0, prot: 27.0, fat: 14.0, fe: 2.9, ca: 44, vitD: 0.2, vitB1: 0.18, vitC: 6, mg: 40, k: 420, na: 1880 },
+        { id: "food_161", name: "[중식] 탄탄면 (1그릇)", cat: "중식", carb: 74.0, prot: 23.0, fat: 22.0, fe: 2.8, ca: 68, vitD: 0.4, vitB1: 0.24, vitC: 6, mg: 52, k: 410, na: 2040 },
+        { id: "food_162", name: "[중식] 볶음우동 중화풍 (1그릇)", cat: "중식", carb: 78.0, prot: 17.0, fat: 13.0, fe: 1.6, ca: 42, vitD: 0.2, vitB1: 0.14, vitC: 10, mg: 32, k: 310, na: 1420 },
+        { id: "food_163", name: "[중식] 중국식냉면 (1그릇)", cat: "중식", carb: 76.0, prot: 22.0, fat: 12.0, fe: 2.2, ca: 54, vitD: 0.4, vitB1: 0.18, vitC: 14, mg: 38, k: 360, na: 1680 },
+        { id: "food_164", name: "[중식] 꽃빵 (2개)", cat: "중식", carb: 46.0, prot: 7.0, fat: 3.0, fe: 0.9, ca: 18, vitD: 0, vitB1: 0.08, vitC: 0, mg: 16, k: 110, na: 260 },
+        { id: "food_165", name: "[중식] 마라두부 (1인분)", cat: "중식", carb: 12.0, prot: 22.0, fat: 18.0, fe: 3.5, ca: 175, vitD: 0, vitB1: 0.14, vitC: 8, mg: 68, k: 380, na: 1420 },
+        { id: "food_166", name: "[양식] 토마토파스타 (1인분)", cat: "양식", carb: 78.0, prot: 15.0, fat: 11.0, fe: 2.2, ca: 48, vitD: 0.1, vitB1: 0.16, vitC: 18, mg: 44, k: 480, na: 920 },
+        { id: "food_167", name: "[양식] 크림파스타 까르보나라 (1인분)", cat: "양식", carb: 76.0, prot: 21.0, fat: 28.0, fe: 2.1, ca: 145, vitD: 0.9, vitB1: 0.22, vitC: 4, mg: 46, k: 360, na: 1140 },
+        { id: "food_168", name: "[양식] 알리오올리오 (1인분)", cat: "양식", carb: 75.0, prot: 13.0, fat: 19.0, fe: 1.8, ca: 34, vitD: 0.0, vitB1: 0.14, vitC: 8, mg: 38, k: 340, na: 760 },
+        { id: "food_169", name: "[양식] 로제파스타 (1인분)", cat: "양식", carb: 79.0, prot: 17.0, fat: 20.5, fe: 2.1, ca: 96, vitD: 0.4, vitB1: 0.16, vitC: 14, mg: 42, k: 420, na: 1060 },
+        { id: "food_170", name: "[양식] 미트볼스파게티 (1인분)", cat: "양식", carb: 82.0, prot: 28.0, fat: 22.0, fe: 3.2, ca: 74, vitD: 0.4, vitB1: 0.18, vitC: 14, mg: 48, k: 520, na: 1180 },
+        { id: "food_171", name: "[양식] 치킨샐러드볼 (1그릇)", cat: "양식", carb: 28.0, prot: 34.0, fat: 14.0, fe: 2.1, ca: 86, vitD: 0.3, vitB1: 0.18, vitC: 36, mg: 52, k: 620, na: 560 },
+        { id: "food_172", name: "[양식] 연어포케볼 (1그릇)", cat: "양식", carb: 64.0, prot: 30.0, fat: 16.5, fe: 1.9, ca: 78, vitD: 9.5, vitB1: 0.24, vitC: 28, mg: 62, k: 680, na: 840 },
+        { id: "food_173", name: "[양식] 불고기샌드위치 (1개)", cat: "양식", carb: 46.0, prot: 24.0, fat: 14.0, fe: 2.4, ca: 112, vitD: 0.4, vitB1: 0.18, vitC: 8, mg: 38, k: 320, na: 880 },
+        { id: "food_174", name: "[양식] 닭가슴살샌드위치 (1개)", cat: "양식", carb: 42.0, prot: 30.0, fat: 9.5, fe: 1.8, ca: 94, vitD: 0.3, vitB1: 0.16, vitC: 10, mg: 38, k: 340, na: 760 },
+        { id: "food_175", name: "[양식] 에그마요샌드위치 (1개)", cat: "양식", carb: 44.0, prot: 16.0, fat: 18.0, fe: 1.8, ca: 72, vitD: 1.4, vitB1: 0.12, vitC: 4, mg: 26, k: 220, na: 720 },
+        { id: "food_176", name: "[양식] 치즈버거 (1개)", cat: "양식", carb: 42.0, prot: 25.0, fat: 22.0, fe: 2.6, ca: 185, vitD: 0.4, vitB1: 0.16, vitC: 2, mg: 34, k: 320, na: 940 },
+        { id: "food_177", name: "[양식] 치킨버거 (1개)", cat: "양식", carb: 48.0, prot: 27.0, fat: 20.0, fe: 1.9, ca: 92, vitD: 0.3, vitB1: 0.16, vitC: 4, mg: 36, k: 340, na: 980 },
+        { id: "food_178", name: "[양식] 페퍼로니피자 (2조각)", cat: "양식", carb: 52.0, prot: 22.0, fat: 21.0, fe: 2.1, ca: 220, vitD: 0.4, vitB1: 0.18, vitC: 6, mg: 38, k: 320, na: 1120 },
+        { id: "food_179", name: "[양식] 고구마피자 (2조각)", cat: "양식", carb: 66.0, prot: 18.0, fat: 19.0, fe: 1.7, ca: 195, vitD: 0.3, vitB1: 0.16, vitC: 16, mg: 36, k: 380, na: 960 },
+        { id: "food_180", name: "[양식] 스테이크 200g (안심)", cat: "양식", carb: 0.0, prot: 48.0, fat: 18.0, fe: 5.2, ca: 22, vitD: 0.4, vitB1: 0.18, vitC: 0, mg: 52, k: 660, na: 140 },
+        { id: "food_181", name: "[양식] 치킨필라프 (1그릇)", cat: "양식", carb: 76.0, prot: 29.0, fat: 12.5, fe: 1.8, ca: 46, vitD: 0.2, vitB1: 0.16, vitC: 10, mg: 42, k: 410, na: 940 },
+        { id: "food_182", name: "[양식] 새우리조또 (1그릇)", cat: "양식", carb: 74.0, prot: 22.0, fat: 15.0, fe: 1.9, ca: 96, vitD: 0.4, vitB1: 0.14, vitC: 8, mg: 40, k: 360, na: 1080 },
+        { id: "food_183", name: "[양식] 오믈렛 (2계란·치즈)", cat: "양식", carb: 4.0, prot: 19.0, fat: 21.0, fe: 1.8, ca: 178, vitD: 2.1, vitB1: 0.08, vitC: 1, mg: 24, k: 180, na: 520 },
+        { id: "food_184", name: "[양식] 감자튀김 (중·120g)", cat: "양식", carb: 46.0, prot: 4.2, fat: 18.5, fe: 1.0, ca: 22, vitD: 0.0, vitB1: 0.16, vitC: 12, mg: 34, k: 560, na: 340 },
+        { id: "food_185", name: "[양식] 양송이스프 (1그릇)", cat: "양식", carb: 16.0, prot: 5.0, fat: 11.0, fe: 0.8, ca: 72, vitD: 0.2, vitB1: 0.06, vitC: 2, mg: 20, k: 240, na: 740 },
+        { id: "food_186", name: "[양식] 브리또볼 (치킨·현미)", cat: "양식", carb: 72.0, prot: 34.0, fat: 16.0, fe: 3.1, ca: 118, vitD: 0.3, vitB1: 0.24, vitC: 24, mg: 76, k: 740, na: 1040 },
+        { id: "food_187", name: "[양식] 타코 샐러드 (1그릇)", cat: "양식", carb: 38.0, prot: 24.0, fat: 18.5, fe: 2.5, ca: 142, vitD: 0.4, vitB1: 0.18, vitC: 22, mg: 56, k: 580, na: 760 },
+        { id: "food_188", name: "[양식] 클럽샌드위치 (1개)", cat: "양식", carb: 54.0, prot: 28.0, fat: 19.0, fe: 2.2, ca: 124, vitD: 0.9, vitB1: 0.24, vitC: 10, mg: 42, k: 380, na: 1060 },
+        { id: "food_189", name: "[양식] 라자냐 (1인분)", cat: "양식", carb: 52.0, prot: 29.0, fat: 24.0, fe: 2.9, ca: 260, vitD: 0.5, vitB1: 0.18, vitC: 12, mg: 48, k: 490, na: 1120 },
+        { id: "food_190", name: "[양식] 그릴드치킨 (180g)", cat: "양식", carb: 2.0, prot: 44.0, fat: 11.0, fe: 1.6, ca: 28, vitD: 0.3, vitB1: 0.14, vitC: 2, mg: 52, k: 560, na: 420 },
+        { id: "food_191", name: "[양식] 연어스테이크 (180g)", cat: "양식", carb: 1.0, prot: 38.0, fat: 23.0, fe: 1.2, ca: 28, vitD: 14.0, vitB1: 0.32, vitC: 0, mg: 52, k: 640, na: 380 },
+        { id: "food_192", name: "[양식] 맥앤치즈 (1그릇)", cat: "양식", carb: 64.0, prot: 19.0, fat: 22.0, fe: 1.6, ca: 290, vitD: 0.5, vitB1: 0.14, vitC: 1, mg: 36, k: 260, na: 940 },
+        { id: "food_193", name: "[양식] 시저샐러드 (치킨 추가)", cat: "양식", carb: 16.0, prot: 31.0, fat: 19.5, fe: 1.8, ca: 134, vitD: 0.3, vitB1: 0.14, vitC: 16, mg: 38, k: 420, na: 780 },
+        { id: "food_194", name: "[양식] 베이글·크림치즈 (1개)", cat: "양식", carb: 56.0, prot: 11.5, fat: 11.0, fe: 1.8, ca: 76, vitD: 0.2, vitB1: 0.18, vitC: 0, mg: 26, k: 160, na: 520 },
+        { id: "food_195", name: "[양식] 크루아상 (1개)", cat: "양식", carb: 26.0, prot: 4.8, fat: 12.0, fe: 1.0, ca: 22, vitD: 0.2, vitB1: 0.12, vitC: 0, mg: 14, k: 95, na: 240 },
+        { id: "food_196", name: "[양식] 오트밀볼 (귀리60g·견과·과일)", cat: "양식", carb: 54.0, prot: 14.0, fat: 12.5, fe: 3.2, ca: 92, vitD: 0.2, vitB1: 0.38, vitC: 12, mg: 96, k: 440, na: 65 },
+        { id: "food_197", name: "[양식] 프렌치토스트 (2조각)", cat: "양식", carb: 52.0, prot: 12.0, fat: 14.0, fe: 1.8, ca: 96, vitD: 1.4, vitB1: 0.16, vitC: 1, mg: 24, k: 210, na: 460 },
+        { id: "food_198", name: "[양식] 햄치즈토스트 (1개)", cat: "양식", carb: 38.0, prot: 16.0, fat: 12.0, fe: 1.4, ca: 148, vitD: 0.3, vitB1: 0.24, vitC: 2, mg: 26, k: 220, na: 780 },
+        { id: "food_199", name: "[양식] 포테이토피자 (2조각)", cat: "양식", carb: 62.0, prot: 19.0, fat: 20.0, fe: 1.8, ca: 188, vitD: 0.3, vitB1: 0.18, vitC: 14, mg: 38, k: 410, na: 980 },
+        { id: "food_200", name: "[양식] 봉골레파스타 (1인분)", cat: "양식", carb: 76.0, prot: 20.0, fat: 15.0, fe: 4.2, ca: 58, vitD: 0.3, vitB1: 0.14, vitC: 12, mg: 42, k: 380, na: 1020 },
+        { id: "food_201", name: "[간식] 사과 (중 1개)", cat: "간식", carb: 22.0, prot: 0.4, fat: 0.3, fe: 0.2, ca: 10, vitD: 0, vitB1: 0.03, vitC: 8, mg: 9, k: 190, na: 2 },
+        { id: "food_202", name: "[간식] 배 (중 1/2개)", cat: "간식", carb: 24.0, prot: 0.5, fat: 0.2, fe: 0.2, ca: 12, vitD: 0, vitB1: 0.02, vitC: 7, mg: 10, k: 180, na: 2 },
+        { id: "food_203", name: "[간식] 귤 (2개)", cat: "간식", carb: 18.0, prot: 1.2, fat: 0.3, fe: 0.3, ca: 28, vitD: 0, vitB1: 0.08, vitC: 42, mg: 14, k: 220, na: 3 },
+        { id: "food_204", name: "[간식] 오렌지 (1개)", cat: "간식", carb: 16.0, prot: 1.2, fat: 0.2, fe: 0.2, ca: 52, vitD: 0, vitB1: 0.1, vitC: 68, mg: 14, k: 240, na: 2 },
+        { id: "food_205", name: "[간식] 키위 (2개)", cat: "간식", carb: 20.0, prot: 1.6, fat: 0.7, fe: 0.4, ca: 48, vitD: 0, vitB1: 0.03, vitC: 125, mg: 22, k: 420, na: 4 },
+        { id: "food_206", name: "[간식] 딸기 (10알·150g)", cat: "간식", carb: 12.0, prot: 1.0, fat: 0.5, fe: 0.6, ca: 24, vitD: 0, vitB1: 0.03, vitC: 88, mg: 18, k: 230, na: 2 },
+        { id: "food_207", name: "[간식] 포도 (1송이·200g)", cat: "간식", carb: 32.0, prot: 1.2, fat: 0.4, fe: 0.5, ca: 20, vitD: 0, vitB1: 0.12, vitC: 18, mg: 14, k: 380, na: 4 },
+        { id: "food_208", name: "[간식] 수박 (2조각·300g)", cat: "간식", carb: 22.0, prot: 1.8, fat: 0.4, fe: 0.6, ca: 21, vitD: 0, vitB1: 0.09, vitC: 24, mg: 30, k: 340, na: 3 },
+        { id: "food_209", name: "[간식] 복숭아 (1개)", cat: "간식", carb: 15.0, prot: 1.2, fat: 0.3, fe: 0.4, ca: 9, vitD: 0, vitB1: 0.03, vitC: 10, mg: 14, k: 280, na: 1 },
+        { id: "food_210", name: "[간식] 고구마 찐 것 (중 1개·150g)", cat: "간식", carb: 42.0, prot: 2.2, fat: 0.3, fe: 0.9, ca: 42, vitD: 0, vitB1: 0.12, vitC: 28, mg: 36, k: 540, na: 15 },
+        { id: "food_211", name: "[간식] 감자 찐 것 (중 1개·150g)", cat: "간식", carb: 30.0, prot: 3.2, fat: 0.2, fe: 0.8, ca: 14, vitD: 0, vitB1: 0.14, vitC: 22, mg: 34, k: 580, na: 10 },
+        { id: "food_212", name: "[간식] 옥수수 찐 것 (1개)", cat: "간식", carb: 34.0, prot: 4.8, fat: 1.8, fe: 0.8, ca: 6, vitD: 0, vitB1: 0.22, vitC: 8, mg: 48, k: 360, na: 4 },
+        { id: "food_213", name: "[간식] 단호박 찐 것 (150g)", cat: "간식", carb: 24.0, prot: 2.4, fat: 0.4, fe: 0.9, ca: 36, vitD: 0, vitB1: 0.08, vitC: 24, mg: 24, k: 460, na: 6 },
+        { id: "food_214", name: "[간식] 가래떡 구이 (2줄)", cat: "간식", carb: 56.0, prot: 4.2, fat: 0.5, fe: 0.4, ca: 12, vitD: 0, vitB1: 0.04, vitC: 0, mg: 14, k: 95, na: 180 },
+        { id: "food_215", name: "[간식] 인절미 (4조각)", cat: "간식", carb: 48.0, prot: 5.5, fat: 4.0, fe: 1.1, ca: 34, vitD: 0, vitB1: 0.06, vitC: 0, mg: 22, k: 140, na: 120 },
+        { id: "food_216", name: "[간식] 송편 (4개)", cat: "간식", carb: 52.0, prot: 5.2, fat: 3.5, fe: 1.0, ca: 28, vitD: 0, vitB1: 0.06, vitC: 2, mg: 20, k: 160, na: 160 },
+        { id: "food_217", name: "[간식] 백설기 (1조각)", cat: "간식", carb: 44.0, prot: 3.8, fat: 0.6, fe: 0.4, ca: 14, vitD: 0, vitB1: 0.04, vitC: 0, mg: 12, k: 85, na: 110 },
+        { id: "food_218", name: "[간식] 단팥빵 (1개)", cat: "간식", carb: 54.0, prot: 8.5, fat: 6.5, fe: 1.4, ca: 32, vitD: 0.1, vitB1: 0.1, vitC: 0, mg: 24, k: 190, na: 280 },
+        { id: "food_219", name: "[간식] 소보로빵 (1개)", cat: "간식", carb: 58.0, prot: 8.0, fat: 14.5, fe: 1.2, ca: 28, vitD: 0.2, vitB1: 0.1, vitC: 0, mg: 22, k: 150, na: 310 },
+        { id: "food_220", name: "[간식] 크림빵 (1개)", cat: "간식", carb: 48.0, prot: 7.2, fat: 12.0, fe: 1.0, ca: 54, vitD: 0.4, vitB1: 0.08, vitC: 0, mg: 20, k: 165, na: 290 },
+        { id: "food_221", name: "[간식] 모닝빵 (2개)", cat: "간식", carb: 42.0, prot: 6.8, fat: 6.0, fe: 0.9, ca: 32, vitD: 0.2, vitB1: 0.1, vitC: 0, mg: 18, k: 120, na: 340 },
+        { id: "food_222", name: "[간식] 에너지바 (1개·45g)", cat: "간식", carb: 24.0, prot: 8.0, fat: 5.5, fe: 1.2, ca: 65, vitD: 0.5, vitB1: 0.12, vitC: 5, mg: 32, k: 180, na: 140 },
+        { id: "food_223", name: "[간식] 단백질바 (1개·60g)", cat: "간식", carb: 18.0, prot: 20.0, fat: 6.5, fe: 1.5, ca: 120, vitD: 1.0, vitB1: 0.14, vitC: 4, mg: 42, k: 220, na: 190 },
+        { id: "food_224", name: "[간식] 그릭요거트 (150g·무당)", cat: "간식", carb: 6.0, prot: 14.0, fat: 4.5, fe: 0.1, ca: 180, vitD: 0.2, vitB1: 0.06, vitC: 1, mg: 18, k: 230, na: 65 },
+        { id: "food_225", name: "[간식] 플레인요거트 (1컵·100g)", cat: "간식", carb: 12.0, prot: 4.2, fat: 3.2, fe: 0.1, ca: 125, vitD: 0.2, vitB1: 0.05, vitC: 1, mg: 14, k: 165, na: 58 },
+        { id: "food_226", name: "[간식] 드링킹요구르트 (1병)", cat: "간식", carb: 16.0, prot: 2.8, fat: 1.2, fe: 0.1, ca: 95, vitD: 0.1, vitB1: 0.04, vitC: 0, mg: 12, k: 130, na: 48 },
+        { id: "food_227", name: "[간식] 두유 (190mL·무당)", cat: "간식", carb: 4.5, prot: 7.5, fat: 4.2, fe: 1.1, ca: 48, vitD: 0.0, vitB1: 0.1, vitC: 0, mg: 48, k: 280, na: 65 },
+        { id: "food_228", name: "[간식] 두유 (190mL·달콤)", cat: "간식", carb: 12.0, prot: 6.5, fat: 4.0, fe: 1.0, ca: 45, vitD: 0.0, vitB1: 0.09, vitC: 0, mg: 44, k: 260, na: 75 },
+        { id: "food_229", name: "[간식] 초코우유 (200mL)", cat: "간식", carb: 23.0, prot: 6.4, fat: 5.2, fe: 0.4, ca: 210, vitD: 2.0, vitB1: 0.07, vitC: 1, mg: 28, k: 300, na: 125 },
+        { id: "food_230", name: "[간식] 바나나우유 (240mL)", cat: "간식", carb: 27.0, prot: 6.2, fat: 3.8, fe: 0.2, ca: 215, vitD: 2.0, vitB1: 0.07, vitC: 2, mg: 26, k: 320, na: 118 },
+        { id: "food_231", name: "[간식] 아몬드 (1봉·30g)", cat: "간식", carb: 6.0, prot: 6.4, fat: 15.0, fe: 1.1, ca: 78, vitD: 0.0, vitB1: 0.06, vitC: 0, mg: 80, k: 220, na: 1 },
+        { id: "food_232", name: "[간식] 호두 (1봉·30g)", cat: "간식", carb: 4.0, prot: 4.6, fat: 19.5, fe: 0.9, ca: 28, vitD: 0.0, vitB1: 0.1, vitC: 0, mg: 48, k: 135, na: 1 },
+        { id: "food_233", name: "[간식] 믹스넛 (1봉·35g)", cat: "간식", carb: 7.5, prot: 6.8, fat: 18.0, fe: 1.1, ca: 45, vitD: 0.0, vitB1: 0.12, vitC: 1, mg: 68, k: 210, na: 65 },
+        { id: "food_234", name: "[간식] 구운계란 (2알)", cat: "간식", carb: 1.2, prot: 13.0, fat: 10.4, fe: 2.0, ca: 56, vitD: 2.2, vitB1: 0.08, vitC: 0, mg: 12, k: 140, na: 165 },
+        { id: "food_235", name: "[간식] 치즈스트링 (1개)", cat: "간식", carb: 0.8, prot: 6.5, fat: 5.5, fe: 0.1, ca: 185, vitD: 0.2, vitB1: 0.01, vitC: 0, mg: 8, k: 28, na: 160 },
+        { id: "food_236", name: "[간식] 슬라이스치즈 (1장)", cat: "간식", carb: 0.6, prot: 4.5, fat: 5.2, fe: 0.1, ca: 135, vitD: 0.2, vitB1: 0.01, vitC: 0, mg: 6, k: 22, na: 240 },
+        { id: "food_237", name: "[간식] 닭가슴살소시지 (1개·100g)", cat: "간식", carb: 3.0, prot: 18.0, fat: 3.5, fe: 0.9, ca: 24, vitD: 0.1, vitB1: 0.06, vitC: 0, mg: 22, k: 260, na: 480 },
+        { id: "food_238", name: "[간식] 훈제오리슬라이스 (100g)", cat: "간식", carb: 0.5, prot: 18.5, fat: 15.0, fe: 2.1, ca: 14, vitD: 0.2, vitB1: 0.2, vitC: 0, mg: 22, k: 260, na: 620 },
+        { id: "food_239", name: "[간식] 참치캔 (100g·기름뺀)", cat: "간식", carb: 0.0, prot: 24.0, fat: 1.2, fe: 1.2, ca: 16, vitD: 1.8, vitB1: 0.04, vitC: 0, mg: 32, k: 280, na: 390 },
+        { id: "food_240", name: "[간식] 연어캔 (100g)", cat: "간식", carb: 0.0, prot: 21.0, fat: 9.5, fe: 0.9, ca: 140, vitD: 10.5, vitB1: 0.06, vitC: 0, mg: 34, k: 310, na: 420 },
+        { id: "food_241", name: "[간식] 게토레이 (600mL)", cat: "간식", carb: 36.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 0, vitD: 0, vitB1: 0, vitC: 0, mg: 0, k: 75, na: 270 },
+        { id: "food_242", name: "[간식] 파워에이드 (600mL)", cat: "간식", carb: 34.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 0, vitD: 0, vitB1: 0, vitC: 0, mg: 0, k: 0, na: 240 },
+        { id: "food_243", name: "[간식] 전해질음료·BCAA (500mL)", cat: "간식", carb: 8.0, prot: 5.0, fat: 0.0, fe: 0.0, ca: 20, vitD: 0, vitB1: 0.2, vitC: 20, mg: 30, k: 140, na: 220 },
+        { id: "food_244", name: "[간식] 말토덱스트린 젤 (1포·45g)", cat: "간식", carb: 30.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 10, vitD: 0, vitB1: 0.05, vitC: 0, mg: 5, k: 50, na: 90 },
+        { id: "food_245", name: "[간식] 카페인 에너지젤 (1포·60g)", cat: "간식", carb: 25.0, prot: 0.0, fat: 0.0, fe: 0.0, ca: 10, vitD: 0, vitB1: 0.05, vitC: 0, mg: 5, k: 50, na: 120 },
+        { id: "food_246", name: "[간식] 아메리카노 (1잔)", cat: "간식", carb: 0.5, prot: 0.3, fat: 0.0, fe: 0.0, ca: 6, vitD: 0, vitB1: 0, vitC: 0, mg: 10, k: 140, na: 5 },
+        { id: "food_247", name: "[간식] 카페라떼 (1잔·300mL)", cat: "간식", carb: 14.0, prot: 9.0, fat: 9.5, fe: 0.2, ca: 280, vitD: 2.5, vitB1: 0.1, vitC: 2, mg: 32, k: 390, na: 130 },
+        { id: "food_248", name: "[간식] 초코칩쿠키 (2개)", cat: "간식", carb: 32.0, prot: 3.0, fat: 12.0, fe: 1.0, ca: 18, vitD: 0.1, vitB1: 0.08, vitC: 0, mg: 18, k: 95, na: 190 },
+        { id: "food_249", name: "[간식] 마카롱 (2개)", cat: "간식", carb: 36.0, prot: 4.2, fat: 11.0, fe: 0.6, ca: 22, vitD: 0.1, vitB1: 0.04, vitC: 0, mg: 14, k: 85, na: 95 },
+        { id: "food_250", name: "[간식] 양갱 (1개·60g)", cat: "간식", carb: 40.0, prot: 1.8, fat: 0.2, fe: 0.6, ca: 16, vitD: 0, vitB1: 0.02, vitC: 0, mg: 10, k: 90, na: 45 },
+        { id: "food_251", name: "[간식] 초코파이 (1개)", cat: "간식", carb: 26.0, prot: 2.0, fat: 6.5, fe: 0.5, ca: 14, vitD: 0.1, vitB1: 0.04, vitC: 0, mg: 10, k: 65, na: 95 },
+        { id: "food_252", name: "[간식] 새우깡 (1봉·90g)", cat: "간식", carb: 58.0, prot: 5.5, fat: 22.0, fe: 1.2, ca: 42, vitD: 0.2, vitB1: 0.08, vitC: 0, mg: 28, k: 160, na: 540 },
+        { id: "food_253", name: "[간식] 오징어땅콩 (1봉·90g)", cat: "간식", carb: 46.0, prot: 13.0, fat: 24.0, fe: 1.6, ca: 48, vitD: 0.2, vitB1: 0.14, vitC: 0, mg: 52, k: 280, na: 480 },
+        { id: "food_254", name: "[간식] 팝콘 (1컵·30g)", cat: "간식", carb: 21.0, prot: 3.2, fat: 5.5, fe: 0.8, ca: 4, vitD: 0, vitB1: 0.06, vitC: 0, mg: 36, k: 95, na: 220 },
+        { id: "food_255", name: "[간식] 다크초콜릿 70% (30g)", cat: "간식", carb: 13.0, prot: 2.8, fat: 11.5, fe: 2.4, ca: 22, vitD: 0, vitB1: 0.02, vitC: 0, mg: 68, k: 210, na: 6 },
+        { id: "food_256", name: "[간식] 아이스크림 바 (1개)", cat: "간식", carb: 22.0, prot: 2.5, fat: 6.5, fe: 0.2, ca: 75, vitD: 0.4, vitB1: 0.04, vitC: 0, mg: 14, k: 120, na: 65 },
+        { id: "food_257", name: "[간식] 빙수·팥빙수 (1인분)", cat: "간식", carb: 78.0, prot: 11.0, fat: 9.0, fe: 1.6, ca: 165, vitD: 0.8, vitB1: 0.1, vitC: 4, mg: 34, k: 320, na: 180 },
+        { id: "food_258", name: "[간식] 꿀떡 (6개)", cat: "간식", carb: 54.0, prot: 4.0, fat: 1.2, fe: 0.5, ca: 18, vitD: 0, vitB1: 0.04, vitC: 0, mg: 12, k: 110, na: 120 },
+        { id: "food_259", name: "[간식] 약과 (2개)", cat: "간식", carb: 42.0, prot: 3.2, fat: 11.0, fe: 0.8, ca: 16, vitD: 0.1, vitB1: 0.06, vitC: 0, mg: 14, k: 95, na: 140 },
+        { id: "food_260", name: "[간식] 흑당버블티 (1컵)", cat: "간식", carb: 68.0, prot: 4.5, fat: 7.5, fe: 0.5, ca: 110, vitD: 0.4, vitB1: 0.05, vitC: 1, mg: 20, k: 180, na: 160 },
+        { id: "food_261", name: "[간식] 말차라떼 (1컵)", cat: "간식", carb: 24.0, prot: 8.5, fat: 8.0, fe: 0.3, ca: 240, vitD: 2.0, vitB1: 0.08, vitC: 6, mg: 36, k: 360, na: 120 },
+        { id: "food_262", name: "[간식] 망고주스 (200mL)", cat: "간식", carb: 28.0, prot: 0.6, fat: 0.2, fe: 0.3, ca: 18, vitD: 0, vitB1: 0.04, vitC: 48, mg: 18, k: 260, na: 18 },
+        { id: "food_263", name: "[간식] 사과주스 (200mL)", cat: "간식", carb: 24.0, prot: 0.2, fat: 0.1, fe: 0.2, ca: 14, vitD: 0, vitB1: 0.02, vitC: 18, mg: 10, k: 220, na: 12 },
+        { id: "food_264", name: "[간식] 토마토주스 (200mL)", cat: "간식", carb: 9.0, prot: 1.8, fat: 0.2, fe: 0.8, ca: 24, vitD: 0, vitB1: 0.1, vitC: 34, mg: 22, k: 440, na: 280 },
+        { id: "food_265", name: "[간식] 블루베리 (100g)", cat: "간식", carb: 14.0, prot: 0.7, fat: 0.3, fe: 0.3, ca: 6, vitD: 0, vitB1: 0.04, vitC: 10, mg: 6, k: 77, na: 1 },
+        { id: "food_266", name: "[간식] 방울토마토 (15알·200g)", cat: "간식", carb: 8.0, prot: 1.8, fat: 0.4, fe: 0.6, ca: 22, vitD: 0, vitB1: 0.08, vitC: 48, mg: 24, k: 480, na: 12 },
+        { id: "food_267", name: "[간식] 오이 (1개)", cat: "간식", carb: 6.0, prot: 1.2, fat: 0.2, fe: 0.5, ca: 28, vitD: 0, vitB1: 0.05, vitC: 18, mg: 24, k: 280, na: 8 },
+        { id: "food_268", name: "[간식] 당근 스틱 (100g)", cat: "간식", carb: 9.5, prot: 0.9, fat: 0.2, fe: 0.3, ca: 33, vitD: 0, vitB1: 0.07, vitC: 6, mg: 12, k: 320, na: 69 },
+        { id: "food_269", name: "[간식] 견과류바 (1개)", cat: "간식", carb: 17.0, prot: 6.5, fat: 11.0, fe: 1.2, ca: 58, vitD: 0.2, vitB1: 0.1, vitC: 2, mg: 48, k: 210, na: 95 },
+        { id: "food_270", name: "[간식] 단백질드링크 RTD (250mL)", cat: "간식", carb: 8.0, prot: 20.0, fat: 2.5, fe: 0.8, ca: 260, vitD: 2.5, vitB1: 0.15, vitC: 5, mg: 42, k: 320, na: 180 },
+        { id: "food_271", name: "[간식] 단백질드링크 RTD 고단백 (350mL)", cat: "간식", carb: 10.0, prot: 30.0, fat: 3.0, fe: 1.0, ca: 340, vitD: 3.0, vitB1: 0.2, vitC: 6, mg: 52, k: 410, na: 220 },
+        { id: "food_272", name: "[간식] 크레아틴·탄수 혼합 (1스쿱)", cat: "간식", carb: 25.0, prot: 2.0, fat: 0.0, fe: 0.0, ca: 10, vitD: 0, vitB1: 0.02, vitC: 0, mg: 5, k: 40, na: 40 },
+        { id: "food_273", name: "[간식] 말린망고 (40g)", cat: "간식", carb: 32.0, prot: 1.0, fat: 0.5, fe: 0.3, ca: 12, vitD: 0, vitB1: 0.03, vitC: 16, mg: 10, k: 140, na: 12 },
+        { id: "food_274", name: "[간식] 건포도 (30g)", cat: "간식", carb: 24.0, prot: 0.9, fat: 0.1, fe: 0.6, ca: 15, vitD: 0, vitB1: 0.04, vitC: 1, mg: 10, k: 225, na: 8 },
+        { id: "food_275", name: "[간식] 곶감 (1개)", cat: "간식", carb: 28.0, prot: 0.8, fat: 0.2, fe: 0.3, ca: 14, vitD: 0, vitB1: 0.02, vitC: 18, mg: 12, k: 240, na: 5 },
+        { id: "food_276", name: "[간식] 밤 찐 것 (6알·100g)", cat: "간식", carb: 38.0, prot: 3.5, fat: 0.8, fe: 0.9, ca: 28, vitD: 0, vitB1: 0.18, vitC: 22, mg: 32, k: 480, na: 5 },
+        { id: "food_277", name: "[간식] 떡꼬치 (1개)", cat: "간식", carb: 42.0, prot: 4.5, fat: 3.0, fe: 0.5, ca: 16, vitD: 0, vitB1: 0.04, vitC: 2, mg: 14, k: 120, na: 480 },
+        { id: "food_278", name: "[간식] 호떡 (1개)", cat: "간식", carb: 48.0, prot: 5.2, fat: 11.5, fe: 0.9, ca: 18, vitD: 0.1, vitB1: 0.06, vitC: 0, mg: 16, k: 110, na: 240 },
+        { id: "food_279", name: "[간식] 붕어빵 (2개)", cat: "간식", carb: 54.0, prot: 7.5, fat: 12.0, fe: 1.2, ca: 28, vitD: 0.2, vitB1: 0.08, vitC: 0, mg: 20, k: 140, na: 280 },
+        { id: "food_280", name: "[간식] 와플 (1개)", cat: "간식", carb: 36.0, prot: 6.2, fat: 11.0, fe: 1.1, ca: 86, vitD: 0.5, vitB1: 0.1, vitC: 1, mg: 22, k: 150, na: 290 },
+        { id: "food_281", name: "[간식] 치즈케이크 (1조각)", cat: "간식", carb: 32.0, prot: 7.0, fat: 24.0, fe: 0.6, ca: 115, vitD: 0.5, vitB1: 0.04, vitC: 1, mg: 18, k: 130, na: 280 },
+        { id: "food_282", name: "[간식] 티라미수 (1조각)", cat: "간식", carb: 34.0, prot: 6.5, fat: 21.0, fe: 0.9, ca: 92, vitD: 0.6, vitB1: 0.05, vitC: 0, mg: 16, k: 120, na: 190 },
+        { id: "food_283", name: "[간식] 푸딩·커스터드 (1개)", cat: "간식", carb: 24.0, prot: 4.5, fat: 5.5, fe: 0.4, ca: 98, vitD: 0.6, vitB1: 0.04, vitC: 0, mg: 14, k: 130, na: 85 },
+        { id: "food_284", name: "[간식] 식혜 (1캔·238mL)", cat: "간식", carb: 31.0, prot: 0.5, fat: 0.0, fe: 0.1, ca: 8, vitD: 0, vitB1: 0.01, vitC: 0, mg: 6, k: 45, na: 20 }
+      ];
+
+      const DAY_FACTORS = {
+        rest:   { label: "휴식·장소 이동", carb: 3.5, prot: 1.6, fat: 0.9 },
+        train:  { label: "일반 팀 훈련일", carb: 5.5, prot: 1.8, fat: 1.0 },
+        game:   { label: "정규시즌 시합·더블헤더", carb: 6.5, prot: 1.7, fat: 0.9 },
+        winter: { label: "동계 근비대·감량 집중기", carb: 4.5, prot: 2.0, fat: 0.85 }
+      };
+
+      const MEALS = ["아침", "점심", "저녁", "훈련·경기 전후", "간식"];
+
+      let activeMeal = "아침";
+      let customFoods = [];
+      let logs = [];
+      const $ = (id) => document.getElementById(id);
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function allFoods() {
+        return BASE_FOODS.concat(customFoods);
+      }
+
+      function getTargets() {
+        const weight = Math.max(35, Math.min(130, parseFloat($("weightInput").value) || 60));
+        const cfg = DAY_FACTORS[$("dayType").value] || DAY_FACTORS.train;
+        const carb = Math.round(weight * cfg.carb);
+        const prot = Math.round(weight * cfg.prot);
+        const fat = Math.round(weight * cfg.fat);
+        const kcal = carb * 4 + prot * 4 + fat * 9;
+        return { weight, cfg, carb, prot, fat, kcal };
+      }
+
+      function renderTargets(targetObj) {
+        const t = targetObj || getTargets();
+        $("headerTargetBadge").textContent = `목표 탄수 ${t.carb}g · 단백 ${t.prot}g (${t.weight}kg)`;
+        $("targetsGrid").innerHTML = `
+          <div class="target-box">
+            <div class="k">목표 탄수화물 (${t.cfg.carb}g/kg)</div>
+            <div class="v" style="color:var(--carb)">${t.carb}g</div>
+            <div class="s">밥 공기 환산 약 ${(t.carb / 70).toFixed(1)}공기</div>
+          </div>
+          <div class="target-box">
+            <div class="k">목표 단백질 (${t.cfg.prot}g/kg)</div>
+            <div class="v" style="color:var(--prot)">${t.prot}g</div>
+            <div class="s">끼니당 약 ${Math.round(t.prot / 3.3)}~${Math.round(t.prot / 3)}g</div>
+          </div>
+          <div class="target-box">
+            <div class="k">권장 지방 (${t.cfg.fat}g/kg)</div>
+            <div class="v" style="color:var(--fat)">${t.fat}g</div>
+            <div class="s">호르몬·지용성 비타민 유지</div>
+          </div>
+          <div class="target-box">
+            <div class="k">목표 열량</div>
+            <div class="v" style="color:var(--navy)">${t.kcal.toLocaleString()}kcal</div>
+            <div class="s">${t.cfg.label}</div>
+          </div>
+        `;
+      }
+
+      function renderLocalFoods() {
+        const q = $("localSearch").value.trim().toLowerCase();
+        const cat = $("catFilter") ? $("catFilter").value : "전체";
+        const list = allFoods().filter((f) => {
+          const catOk = cat === "전체" || f.cat === cat;
+          const qOk = !q || f.name.toLowerCase().includes(q);
+          return catOk && qOk;
+        });
+        $("dbBadge").textContent = `기본 ${BASE_FOODS.length}종`;
+
+        if (!list.length) {
+          $("localFoodList").innerHTML = `<div class="empty">일치하는 메뉴가 없습니다. 검색어 또는 분류를 바꿔보세요.</div>`;
+          return;
+        }
+
+        $("localFoodList").innerHTML = list.map((f) => `
+          <div class="food-row">
+            <div>
+              <div class="food-title">${escapeHtml(f.name)}</div>
+              <div class="food-sub">탄수 ${f.carb}g · 단백 ${f.prot}g · 지방 ${f.fat}g</div>
+            </div>
+            <button type="button" class="btn btn-primary" data-add-id="${escapeHtml(f.id)}">+ ${escapeHtml(activeMeal)}</button>
+          </div>
+        `).join("");
+
+        $("localFoodList").querySelectorAll("[data-add-id]").forEach((btn) => {
+          btn.addEventListener("click", () => addFoodLog(btn.getAttribute("data-add-id")));
+        });
+      }
+
+      function addFoodLog(foodId) {
+        const existing = logs.find((l) => l.meal === activeMeal && l.foodId === foodId);
+        if (existing) {
+          existing.qty = Math.min(20, +(existing.qty + 0.5).toFixed(1));
+        } else {
+          logs.push({ uid: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`, meal: activeMeal, foodId, qty: 1.0 });
+        }
+        renderAll();
+      }
+function computeTotals() {
+        const map = new Map(allFoods().map((f) => [f.id, f]));
+        const sum = { carb: 0, prot: 0, fat: 0, fe: 0, ca: 0, vitD: 0, vitB1: 0, vitC: 0, mg: 0, k: 0, na: 0 };
+        for (const l of logs) {
+          const f = map.get(l.foodId);
+          if (!f) continue;
+          const q = l.qty;
+          sum.carb += f.carb * q;
+          sum.prot += f.prot * q;
+          sum.fat += f.fat * q;
+          sum.fe += f.fe * q;
+          sum.ca += f.ca * q;
+          sum.vitD += f.vitD * q;
+          sum.vitB1 += f.vitB1 * q;
+          sum.vitC += f.vitC * q;
+          sum.mg += f.mg * q;
+          sum.k += f.k * q;
+          sum.na += f.na * q;
+        }
+        sum.kcal = sum.carb * 4 + sum.prot * 4 + sum.fat * 9;
+        return sum;
+      }
+
+      function renderMealOverview() {
+        const map = new Map(allFoods().map((f) => [f.id, f]));
+        $("mealOverviewGrid").innerHTML = MEALS.map((meal) => {
+          const items = logs.filter((l) => l.meal === meal);
+          const kcal = items.reduce((acc, l) => {
+            const f = map.get(l.foodId);
+            return f ? acc + (f.carb * 4 + f.prot * 4 + f.fat * 9) * l.qty : acc;
+          }, 0);
+          const body = items.length
+            ? items.map((l) => {
+                const f = map.get(l.foodId);
+                if (!f) return "";
+                return `<div class="meal-chip"><span class="meal-chip-name" title="${escapeHtml(f.name)}">${escapeHtml(f.name)}</span><span class="meal-chip-qty">${l.qty.toFixed(1)}</span></div>`;
+              }).join("")
+            : `<div style="color:var(--muted);font-size:0.74rem;text-align:center;padding:12px 4px;">기록 없음</div>`;
+          return `
+            <div class="meal-col">
+              <div class="meal-col-head"><span>${escapeHtml(meal)}</span><span>${Math.round(kcal)}kcal</span></div>
+              <div class="meal-col-body">${body}</div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      function renderAll() {
+        const t = getTargets();
+        renderTargets(t);
+        renderMealOverview();
+        const sum = computeTotals();
+        const map = new Map(allFoods().map((f) => [f.id, f]));
+
+        const bars = [
+          { label: "탄수화물", cur: sum.carb, goal: t.carb, unit: "g", color: "var(--carb)" },
+          { label: "단백질", cur: sum.prot, goal: t.prot, unit: "g", color: "var(--prot)" },
+          { label: "지방", cur: sum.fat, goal: t.fat, unit: "g", color: "var(--fat)" },
+          { label: "열량", cur: sum.kcal, goal: t.kcal, unit: "kcal", color: "var(--navy)" }
+        ];
+
+        $("macroBars").innerHTML = bars.map((b) => {
+          const pct = b.goal > 0 ? Math.round((b.cur / b.goal) * 100) : 0;
+          return `
+            <div class="bar-item">
+              <div class="bar-head">
+                <span>${b.label}</span>
+                <span>${Math.round(b.cur).toLocaleString()} / ${Math.round(b.goal).toLocaleString()}${b.unit} (${pct}%)</span>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${Math.min(100, pct)}%;background:${b.color}"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        if (!logs.length) {
+          $("mealLogs").innerHTML = `<div class="empty">기록된 메뉴가 없습니다. 왼쪽에서 메뉴를 담거나 '예시 채우기'를 눌러보세요.</div>`;
+        } else {
+          $("mealLogs").innerHTML = MEALS.map((meal) => {
+            const items = logs.filter((l) => l.meal === meal);
+            if (!items.length) return "";
+            const rows = items.map((item) => {
+              const f = map.get(item.foodId);
+              if (!f) return "";
+              return `
+                <div class="log-item">
+                  <div>
+                    <div class="food-title">${escapeHtml(f.name)}</div>
+                    <div class="food-sub">탄 ${(f.carb * item.qty).toFixed(1)}g · 단 ${(f.prot * item.qty).toFixed(1)}g · 지 ${(f.fat * item.qty).toFixed(1)}g</div>
+                  </div>
+                  <div class="log-controls">
+                    <button type="button" class="step-btn" data-step="-0.5" data-uid="${item.uid}">-</button>
+                    <span class="qty-badge">${item.qty.toFixed(1)}</span>
+                    <button type="button" class="step-btn" data-step="0.5" data-uid="${item.uid}">+</button>
+                    <button type="button" class="btn btn-danger" style="padding:4px 8px;font-size:0.73rem;" data-del="${item.uid}">삭제</button>
+                  </div>
+                </div>
+              `;
+            }).join("");
+            return `<div class="meal-group"><div class="meal-group-head"><span>${meal}</span><span>${items.length}건</span></div>${rows}</div>`;
+          }).join("");
+
+          $("mealLogs").querySelectorAll("[data-step]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const uid = btn.getAttribute("data-uid");
+              const delta = parseFloat(btn.getAttribute("data-step"));
+              const item = logs.find((l) => l.uid === uid);
+              if (!item) return;
+              const next = +(item.qty + delta).toFixed(1);
+              if (next <= 0) logs = logs.filter((l) => l.uid !== uid);
+              else item.qty = Math.min(20, next);
+              renderAll();
+            });
+          });
+
+          $("mealLogs").querySelectorAll("[data-del]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const uid = btn.getAttribute("data-del");
+              logs = logs.filter((l) => l.uid !== uid);
+              renderAll();
+            });
+          });
+        }
+
+        const micros = [
+          { name: "철분", val: `${sum.fe.toFixed(1)}mg`, cls: sum.fe < 14 ? "pill-low" : "pill-ok", tag: sum.fe < 14 ? "부족 참고 (여 14mg+)" : "적정" },
+          { name: "칼슘", val: `${Math.round(sum.ca)}mg`, cls: sum.ca < 700 ? "pill-low" : "pill-ok", tag: sum.ca < 700 ? "부족 참고 (700mg+)" : "적정" },
+          { name: "비타민 D", val: `${sum.vitD.toFixed(1)}µg`, cls: sum.vitD < 10 ? "pill-low" : "pill-ok", tag: sum.vitD < 10 ? "부족 참고 (10µg+)" : "적정" },
+          { name: "비타민 B1", val: `${sum.vitB1.toFixed(2)}mg`, cls: sum.vitB1 < 1.1 ? "pill-low" : "pill-ok", tag: sum.vitB1 < 1.1 ? "부족 참고 (1.1mg+)" : "적정" },
+          { name: "비타민 C", val: `${Math.round(sum.vitC)}mg`, cls: sum.vitC < 100 ? "pill-low" : "pill-ok", tag: sum.vitC < 100 ? "부족 참고 (100mg+)" : "적정" },
+          { name: "마그네슘", val: `${Math.round(sum.mg)}mg`, cls: sum.mg < 280 ? "pill-low" : "pill-ok", tag: sum.mg < 280 ? "부족 참고 (280mg+)" : "적정" },
+          { name: "칼륨", val: `${Math.round(sum.k)}mg`, cls: sum.k < 3500 ? "pill-low" : "pill-ok", tag: sum.k < 3500 ? "부족 참고 (3500mg+)" : "적정" },
+          { name: "나트륨", val: `${Math.round(sum.na)}mg`, cls: sum.na > 3500 ? "pill-high" : "pill-ok", tag: sum.na > 3500 ? "높음 참고 (≤3500mg)" : "적정" }
+        ];
+
+        $("microGrid").innerHTML = micros.map((m) => `
+          <div class="micro-card">
+            <div class="micro-name">${m.name}</div>
+            <div class="micro-val">${m.val}</div>
+            <span class="pill ${m.cls}">${m.tag}</span>
+          </div>
+        `).join("");
+      }
+
+      // 표준 ISO/IEC 18004 호환 로컬 QR 생성기 (스마트폰 카메라 실제 스캔 가능, 외부 서버 불필요)
+      const QR = (function () {
+        const EXP = new Uint8Array(512);
+        const LOG = new Uint8Array(256);
+        let x = 1;
+        for (let i = 0; i < 255; i++) {
+          EXP[i] = x;
+          LOG[x] = i;
+          x = x << 1;
+          if (x & 0x100) x ^= 0x11d;
+        }
+        for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+        function gfMul(a, b) {
+          return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
+        }
+
+        function rsGenerator(ecLen) {
+          let poly = [1];
+          for (let i = 0; i < ecLen; i++) {
+            const next = new Array(poly.length + 1).fill(0);
+            const root = EXP[i];
+            for (let j = 0; j < poly.length; j++) {
+              next[j] ^= poly[j];
+              next[j + 1] ^= gfMul(poly[j], root);
+            }
+            poly = next;
+          }
+          return poly;
+        }
+
+        function rsEncode(data, ecLen) {
+          const gen = rsGenerator(ecLen);
+          const buf = data.concat(new Array(ecLen).fill(0));
+          for (let i = 0; i < data.length; i++) {
+            const coef = buf[i];
+            if (coef !== 0) {
+              for (let j = 1; j < gen.length; j++) {
+                buf[i + j] ^= gfMul(gen[j], coef);
+              }
+            }
+          }
+          return buf.slice(data.length);
+        }
+
+        // Version 1~6, Error Correction Level L (totalCodewords, ecCodewords, dataCodewords, alignCenters)
+        const VERSIONS = [
+          null,
+          { v: 1, size: 21, total: 26, ec: 7,  data: 19,  align: [] },
+          { v: 2, size: 25, total: 44, ec: 10, data: 34,  align: [6, 18] },
+          { v: 3, size: 29, total: 70, ec: 15, data: 55,  align: [6, 22] },
+          { v: 4, size: 33, total: 100, ec: 20, data: 80, align: [6, 26] },
+          { v: 5, size: 37, total: 134, ec: 26, data: 108, align: [6, 30] },
+          { v: 6, size: 41, total: 172, ec: 36, data: 136, align: [6, 34] } // 2 blocks of (68 data, 18 ec)
+        ];
+
+        function encodeUtf8Bytes(str) {
+          return Array.from(new TextEncoder().encode(str));
+        }
+
+        function makeCodewords(bytes) {
+          let ver = null;
+          for (let v = 1; v < VERSIONS.length; v++) {
+            // Byte mode: 4-bit mode (0100) + 8-bit length + bytes + 4-bit terminator
+            if (bytes.length + 2 <= VERSIONS[v].data) {
+              ver = VERSIONS[v];
+              break;
+            }
+          }
+          if (!ver) throw new Error("URL이 너무 깁니다 (최대 134바이트). 단축 URL을 사용해 주세요.");
+
+          const bits = [];
+          const pushBits = (val, len) => {
+            for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+          };
+          pushBits(0b0100, 4);
+          pushBits(bytes.length, 8);
+          for (const b of bytes) pushBits(b, 8);
+          const capBits = ver.data * 8;
+          pushBits(0, Math.min(4, capBits - bits.length));
+          while (bits.length % 8 !== 0) bits.push(0);
+
+          const dataCw = [];
+          for (let i = 0; i < bits.length; i += 8) {
+            let byte = 0;
+            for (let j = 0; j < 8; j++) byte = (byte << 1) | bits[i + j];
+            dataCw.push(byte);
+          }
+          const pads = [0xec, 0x11];
+          let pIdx = 0;
+          while (dataCw.length < ver.data) {
+            dataCw.push(pads[pIdx++ % 2]);
+          }
+
+          if (ver.v <= 5) {
+            const ecCw = rsEncode(dataCw, ver.ec);
+            return { ver, codewords: dataCw.concat(ecCw) };
+          } else {
+            // Version 6-L: 2 blocks of 68 data + 18 EC
+            const b1 = dataCw.slice(0, 68);
+            const b2 = dataCw.slice(68, 136);
+            const e1 = rsEncode(b1, 18);
+            const e2 = rsEncode(b2, 18);
+            const out = [];
+            for (let i = 0; i < 68; i++) { out.push(b1[i], b2[i]); }
+            for (let i = 0; i < 18; i++) { out.push(e1[i], e2[i]); }
+            return { ver, codewords: out };
+          }
+        }
+
+        function buildMatrix(text) {
+          const bytes = encodeUtf8Bytes(text);
+          const { ver, codewords } = makeCodewords(bytes);
+          const n = ver.size;
+          const mod = Array.from({ length: n }, () => new Int8Array(n)); // 0: empty, 1: dark, -1: light
+          const isFunc = Array.from({ length: n }, () => new Uint8Array(n));
+
+          const setFunc = (r, c, dark) => {
+            if (r < 0 || c < 0 || r >= n || c >= n) return;
+            mod[r][c] = dark ? 1 : -1;
+            isFunc[r][c] = 1;
+          };
+
+          const drawFinder = (r0, c0) => {
+            for (let r = -1; r <= 7; r++) {
+              for (let c = -1; c <= 7; c++) {
+                const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+                const dark = inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+                setFunc(r0 + r, c0 + c, dark);
+              }
+            }
+          };
+          drawFinder(0, 0);
+          drawFinder(0, n - 7);
+          drawFinder(n - 7, 0);
+
+          if (ver.align.length) {
+            for (const r0 of ver.align) {
+              for (const c0 of ver.align) {
+                const overlapsFinder =
+                  (r0 <= 8 && c0 <= 8) ||
+                  (r0 <= 8 && c0 >= n - 9) ||
+                  (r0 >= n - 9 && c0 <= 8);
+                if (overlapsFinder) continue;
+                for (let dr = -2; dr <= 2; dr++) {
+                  for (let dc = -2; dc <= 2; dc++) {
+                    const dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+                    setFunc(r0 + dr, c0 + dc, dark);
+                  }
+                }
+              }
+            }
+          }
+
+          for (let i = 8; i < n - 8; i++) {
+            setFunc(6, i, i % 2 === 0);
+            setFunc(i, 6, i % 2 === 0);
+          }
+          setFunc(n - 8, 8, true);
+
+          // Format info reservation
+          for (let i = 0; i <= 8; i++) {
+            if (!isFunc[8][i]) setFunc(8, i, false);
+            if (!isFunc[i][8]) setFunc(i, 8, false);
+          }
+          for (let i = 0; i < 8; i++) {
+            setFunc(8, n - 1 - i, false);
+            setFunc(n - 1 - i, 8, false);
+          }
+
+          // Place data bits (zigzag upward/downward)
+          const allBits = [];
+          for (const cw of codewords) {
+            for (let b = 7; b >= 0; b--) allBits.push((cw >>> b) & 1);
+          }
+
+          let bitIdx = 0;
+          let up = true;
+          for (let right = n - 1; right >= 1; right -= 2) {
+            if (right === 6) right = 5;
+            for (let step = 0; step < n; step++) {
+              const r = up ? n - 1 - step : step;
+              for (let dx = 0; dx < 2; dx++) {
+                const c = right - dx;
+                if (isFunc[r][c]) continue;
+                const bit = bitIdx < allBits.length ? allBits[bitIdx++] : 0;
+                // Mask pattern 0: (r + c) % 2 === 0
+                const masked = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
+                mod[r][c] = masked ? 1 : -1;
+              }
+            }
+            up = !up;
+          }
+
+          // Format bits for EC Level L (01) + Mask 0 (000) => 111011111000100 (0x77c4)
+          const fmt = 0x77c4;
+          for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >>> (14 - i)) & 1);
+          setFunc(8, 7, (fmt >>> 8) & 1);
+          setFunc(8, 8, (fmt >>> 7) & 1);
+          setFunc(7, 8, (fmt >>> 6) & 1);
+          for (let i = 0; i <= 5; i++) setFunc(5 - i, 8, (fmt >>> (5 - i)) & 1);
+
+          for (let i = 0; i < 8; i++) setFunc(8, n - 1 - i, (fmt >>> i) & 1);
+          for (let i = 0; i < 7; i++) setFunc(n - 7 + i, 8, (fmt >>> (14 - i)) & 1);
+
+          return mod;
+        }
+
+        return { buildMatrix };
+      })();
+
+      function renderLocalQrSvg() {
+        const text = $("qrUrlInput").value.trim();
+        if (!text) {
+          $("qrBox").textContent = "HTTPS 주소를 입력해 주세요.";
+          return;
+        }
+        try {
+          const mod = QR.buildMatrix(text);
+          const n = mod.length;
+          const quiet = 2;
+          const total = n + quiet * 2;
+          const rects = [];
+          for (let r = 0; r < n; r++) {
+            for (let c = 0; c < n; c++) {
+              if (mod[r][c] === 1) {
+                rects.push(`<rect x="${c + quiet}" y="${r + quiet}" width="1" height="1" fill="#0f172a"/>`);
+              }
+            }
+          }
+          $("qrBox").innerHTML = `<svg viewBox="0 0 ${total} ${total}" width="204" height="204" shape-rendering="crispEdges" aria-label="강의용 QR코드"><rect width="${total}" height="${total}" fill="#ffffff"/>${rects.join("")}</svg>`;
+        } catch (err) {
+          $("qrBox").innerHTML = `<span style="font-size:0.8rem;color:#b91c1c;padding:8px;">${escapeHtml(err.message)}</span>`;
+        }
+      }
+
+      // 이벤트 연결
+      document.querySelectorAll("#weightPresets .preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#weightPresets .preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          $("weightInput").value = btn.getAttribute("data-w");
+          renderAll();
+        });
+      });
+
+      $("weightInput").addEventListener("input", renderAll);
+      $("dayType").addEventListener("change", renderAll);
+      $("localSearch").addEventListener("input", renderLocalFoods);
+      if ($("catFilter")) $("catFilter").addEventListener("change", renderLocalFoods);
+
+      document.querySelectorAll("#mealTabs .meal-tab").forEach((tab) => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll("#mealTabs .meal-tab").forEach((t) => t.classList.remove("active"));
+          tab.classList.add("active");
+          activeMeal = tab.getAttribute("data-meal");
+          renderLocalFoods();
+        });
+      });
+
+$("sampleBtn").addEventListener("click", () => {
+        logs = [
+          { uid: "s1", meal: "아침", foodId: "rice_white", qty: 1.0 },
+          { uid: "s2", meal: "아침", foodId: "egg", qty: 2.0 },
+          { uid: "s3", meal: "아침", foodId: "milk", qty: 1.0 },
+          { uid: "s4", meal: "점심", foodId: "rice_white", qty: 1.5 },
+          { uid: "s5", meal: "점심", foodId: "jeyuk", qty: 1.0 },
+          { uid: "s6", meal: "점심", foodId: "namul", qty: 1.0 },
+          { uid: "s7", meal: "훈련·경기 전후", foodId: "banana", qty: 1.0 },
+          { uid: "s8", meal: "훈련·경기 전후", foodId: "pocari_500", qty: 1.0 },
+          { uid: "s9", meal: "훈련·경기 전후", foodId: "protein", qty: 1.0 },
+          { uid: "s10", meal: "저녁", foodId: "rice_mixed", qty: 1.0 },
+          { uid: "s11", meal: "저녁", foodId: "doenjang", qty: 1.0 }
+        ];
+        renderAll();
+      });
+
+      $("clearBtn").addEventListener("click", () => {
+        logs = [];
+        renderAll();
+      });
+
+      $("openQrBtn").addEventListener("click", () => {
+        if (!$("qrUrlInput").value) {
+          $("qrUrlInput").value = /^https?:/i.test(window.location.protocol)
+            ? window.location.href
+            : "https://hkm8136-cyber.github.io/hwnag-softballapp/";
+        }
+        $("qrModal").classList.add("open");
+        renderLocalQrSvg();
+      });
+
+      $("closeQrBtn").addEventListener("click", () => $("qrModal").classList.remove("open"));
+      $("generateQrBtn").addEventListener("click", renderLocalQrSvg);
+      $("qrModal").addEventListener("click", (e) => {
+        if (e.target === $("qrModal")) $("qrModal").classList.remove("open");
+      });
+
+      renderLocalFoods();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
